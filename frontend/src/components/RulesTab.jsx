@@ -78,6 +78,17 @@ export default function RulesTab({
         }
       }
 
+      if (field === "comprimento_fixo_puxador_mm") {
+        const fixedLen = Number(rawValue) || 0;
+        if (fixedLen > 0) {
+          current.puxador_adicional_quadro_fechado = true;
+          current.angulo_corte_puxador = 90;
+          const aq = Number(current.angulo_corte_quadro) === 90 ? 90 : 45;
+          current.tipo_corte =
+            aq === 45 ? "45° / 90° (Misto)" : current.tipo_corte;
+        }
+      }
+
       return { ...prev, [key]: current };
     });
   };
@@ -95,6 +106,10 @@ export default function RulesTab({
         perfil_simetrico_puxador: Boolean(r.perfil_simetrico_puxador),
         puxador_adicional_quadro_fechado: Boolean(
           r.puxador_adicional_quadro_fechado
+        ),
+        comprimento_fixo_puxador_mm: Math.max(
+          0,
+          Number(r.comprimento_fixo_puxador_mm) || 0
         ),
         codigo_perfil_lateral: String(r.codigo_perfil_lateral || "").trim(),
         codigo_perfil_puxador: String(r.codigo_perfil_puxador || "").trim(),
@@ -128,7 +143,7 @@ export default function RulesTab({
             )}
           </div>
           <p className="text-xs text-lider-slate leading-relaxed">
-            Perfis e ângulos: configure os ângulos de encontro (Quadro, Puxador e Divisória — gerando peças mistas 45° / 90° nas barras adjacentes quando diferentes), marque se o perfil é simétrico (permite girar 180° para encaixe paralelo //; sem giro corta em \/) e marque Quadro + Pux. (5 pç) quando o puxador for uma peça adicional fora do quadro fechado (4 peças no ângulo do quadro + puxador adicional; vidro 2x Lateral). Cadastre os códigos de perfil para unificar a otimização 6 m. Quando o puxador for mais largo que o quadro (ex.: Clear G = 80 vs 45 mm), desconta a diferença (35 mm) das barras adjacentes. Vidros: informe o desconto por lado sem puxador (Lateral) e com puxador (Puxador).
+            Perfis e ângulos: configure os ângulos de encontro (Quadro, Puxador e Divisória — gerando peças mistas 45° / 90° nas barras adjacentes quando diferentes), marque se o perfil é simétrico (permite girar 180° para encaixe paralelo //; sem giro corta em \/), marque Quadro + Pux. (5 pç) quando o puxador for uma peça adicional fora do quadro fechado e informe Pux. Fixo (mm) quando o puxador tiver comprimento fixo padrão (ex.: 100 mm no Clear S; medidas explícitas detectadas na descrição da OP, como PUX.SMART 1000MM, também fecham o quadro e prevalecem automaticamente). Cadastre os códigos de perfil para unificar a otimização 6 m. Quando o puxador for mais largo que o quadro (ex.: Clear G = 79 vs 45 mm, adj. 35 mm), desconta a diferença das barras adjacentes. Vidros: informe o desconto por lado sem puxador (Lateral) e com puxador (Puxador).
           </p>
         </div>
 
@@ -186,6 +201,12 @@ export default function RulesTab({
               <th title="Quadro fechado (4 peças no ângulo do quadro) + puxador adicional (5ª peça; 6 peças se duplo). Vidro usa 2x Lateral.">
                 Quadro + Pux. (5 pç)
               </th>
+              <th
+                className="num-header"
+                title="Comprimento fixo padrão do puxador em mm (ex.: 100 mm). Deixe 0 para acompanhar a medida da porta ou usar apenas a varredura da descrição."
+              >
+                Pux. Fixo (mm)
+              </th>
               <th>Cód. Perfil Lateral</th>
               <th>Cód. Perfil Puxador</th>
               <th className="num-header">Larg. Quadro (mm)</th>
@@ -202,7 +223,7 @@ export default function RulesTab({
           <tbody>
             {!sortedKeys.length ? (
               <tr>
-                <td colSpan={20} className="empty-cell text-center py-12 text-lider-muted">
+                <td colSpan={21} className="empty-cell text-center py-12 text-lider-muted">
                   Carregando regras de corte...
                 </td>
               </tr>
@@ -343,6 +364,23 @@ export default function RulesTab({
                           className="w-4 h-4 rounded-[2px] border-lider-border text-lider-wood focus:ring-lider-wood cursor-pointer"
                         />
                       </label>
+                    </td>
+                    <td className="num">
+                      <input
+                        type="number"
+                        step="1"
+                        min="0"
+                        value={r.comprimento_fixo_puxador_mm ?? 0}
+                        onChange={(e) =>
+                          handleFieldChange(
+                            key,
+                            "comprimento_fixo_puxador_mm",
+                            e.target.value
+                          )
+                        }
+                        aria-label={`Comprimento fixo do puxador em mm para ${r.modelo}`}
+                        className={inputCls}
+                      />
                     </td>
                     <td>
                       <input

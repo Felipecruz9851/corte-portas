@@ -106,6 +106,7 @@ class RuleUpdateModel(BaseModel):
     perfil_simetrico_lateral: bool = False
     perfil_simetrico_puxador: bool = False
     puxador_adicional_quadro_fechado: bool = False
+    comprimento_fixo_puxador_mm: float = 0.0
     codigo_perfil_lateral: str = ""
     codigo_perfil_puxador: str = ""
     largura_perfil_quadro_mm: float = 0.0
@@ -334,6 +335,9 @@ def update_rules(req: RulesBatchUpdate) -> Dict[str, Any]:
         data["perfil_simetrico_puxador"] = bool(data.get("perfil_simetrico_puxador", False))
         data["puxador_adicional_quadro_fechado"] = bool(
             data.get("puxador_adicional_quadro_fechado", False)
+        )
+        data["comprimento_fixo_puxador_mm"] = round(
+            max(0.0, float(data.get("comprimento_fixo_puxador_mm") or 0.0)), 3
         )
         data["observacao"] = str(data.get("observacao") or "").strip()
         rules[key] = CuttingRule(**data)

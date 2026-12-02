@@ -61,6 +61,7 @@ def _flatten_items_for_table(items: List[Dict[str, Any]]) -> List[Dict[str, Any]
                 "Qtd_Puxadores": it.get("qtd_puxadores"),
                 "Posicao_Puxador": it.get("posicao_puxador"),
                 "Tipo_Puxador": it.get("tipo_puxador"),
+                "Comprimento_Puxador_mm": it.get("comprimento_puxador_mm"),
                 "Tem_Divisorias": "Sim" if it.get("tem_divisorias") else "Não",
                 "Qtd_Divisorias": it.get("qtd_divisorias"),
                 "Posicoes_Divisorias_mm": ", ".join(f"{d:g}" for d in divs),

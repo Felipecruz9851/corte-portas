@@ -60,6 +60,7 @@ class CuttingRule:
     perfil_simetrico_lateral: bool = False
     perfil_simetrico_puxador: bool = False
     puxador_adicional_quadro_fechado: bool = False
+    comprimento_fixo_puxador_mm: float = 0.0
     observacao: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
@@ -171,6 +172,9 @@ def load_rules(path: Path = RULES_FILE) -> Dict[str, CuttingRule]:
         )
         data["puxador_adicional_quadro_fechado"] = bool(
             data.get("puxador_adicional_quadro_fechado", False)
+        )
+        data["comprimento_fixo_puxador_mm"] = round(
+            max(0.0, float(data.get("comprimento_fixo_puxador_mm") or 0.0)), 3
         )
         data["observacao"] = str(data.get("observacao") or "")
         rules[key] = CuttingRule(**data)
@@ -362,7 +366,12 @@ def compute_item_cuts(
     def _join_obs(*parts: str) -> str:
         return " · ".join(p for p in parts if p)
 
-    if rule.puxador_adicional_quadro_fechado:
+    desc_pux_mm = float(getattr(item, "comprimento_puxador_mm", None) or 0.0)
+    rule_pux_mm = float(getattr(rule, "comprimento_fixo_puxador_mm", 0.0) or 0.0)
+    fixed_pux_mm = desc_pux_mm if desc_pux_mm > 0.0 else rule_pux_mm
+    usa_puxador_fixo = (fixed_pux_mm > 0.0) and (item.qtd_puxadores > 0)
+
+    if rule.puxador_adicional_quadro_fechado or usa_puxador_fixo:
         add_bar(
             funcao="Vertical Quadro",
             orientacao="VERTICAL",
@@ -383,47 +392,62 @@ def compute_item_cuts(
             angulo_esq=aq,
             angulo_dir=aq,
         )
+        pux_angle = (
+            90
+            if (usa_puxador_fixo and desc_pux_mm > 0.0 and not rule.puxador_adicional_quadro_fechado)
+            else ap
+        )
+        origem_fixo = (
+            "Puxador Fixo (Descrição)"
+            if desc_pux_mm > 0.0
+            else "Puxador Fixo (Regra)"
+        )
+        pux_obs = _join_obs(item.tipo_puxador, origem_fixo) if usa_puxador_fixo else item.tipo_puxador
         if item.qtd_puxadores == 2:
             add_bar(
-                funcao="Puxador Vertical (Dir/Esq)",
+                funcao="Puxador Fixo (Dir/Esq)" if usa_puxador_fixo else "Puxador Vertical (Dir/Esq)",
                 orientacao="VERTICAL",
                 eh_puxador=True,
                 qtd=2 * fator,
-                nominal=altura,
-                desconto=rule.desconto_vertical_mm,
-                obs=item.tipo_puxador,
-                angulo_esq=ap,
-                angulo_dir=ap,
+                nominal=fixed_pux_mm if usa_puxador_fixo else altura,
+                desconto=0.0 if usa_puxador_fixo else rule.desconto_vertical_mm,
+                obs=pux_obs,
+                angulo_esq=pux_angle,
+                angulo_dir=pux_angle,
             )
         elif item.qtd_puxadores == 1 and item.posicao_puxador in (
             "SUPERIOR",
             "HORIZONTAL (BASCULA/GAVETA)",
         ):
             add_bar(
-                funcao="Puxador Horizontal",
+                funcao="Puxador Fixo Horizontal" if usa_puxador_fixo else "Puxador Horizontal",
                 orientacao="HORIZONTAL",
                 eh_puxador=True,
                 qtd=1 * fator,
-                nominal=largura,
-                desconto=rule.desconto_horizontal_mm,
-                obs=item.tipo_puxador,
-                angulo_esq=ap,
-                angulo_dir=ap,
+                nominal=fixed_pux_mm if usa_puxador_fixo else largura,
+                desconto=0.0 if usa_puxador_fixo else rule.desconto_horizontal_mm,
+                obs=pux_obs,
+                angulo_esq=pux_angle,
+                angulo_dir=pux_angle,
             )
         elif item.qtd_puxadores >= 1:
             lado_suffix = (
                 f" ({item.lado})" if item.lado and item.lado != "N/A" else ""
             )
             add_bar(
-                funcao=f"Puxador Vertical{lado_suffix}",
+                funcao=(
+                    f"Puxador Fixo Vertical{lado_suffix}"
+                    if usa_puxador_fixo
+                    else f"Puxador Vertical{lado_suffix}"
+                ),
                 orientacao="VERTICAL",
                 eh_puxador=True,
                 qtd=item.qtd_puxadores * fator,
-                nominal=altura,
-                desconto=rule.desconto_vertical_mm,
-                obs=item.tipo_puxador,
-                angulo_esq=ap,
-                angulo_dir=ap,
+                nominal=fixed_pux_mm if usa_puxador_fixo else altura,
+                desconto=0.0 if usa_puxador_fixo else rule.desconto_vertical_mm,
+                obs=pux_obs,
+                angulo_esq=pux_angle,
+                angulo_dir=pux_angle,
             )
     elif item.qtd_puxadores == 0:
         add_bar(
@@ -699,7 +723,12 @@ def compute_item_glasses(
             )
         ]
 
-    if item.qtd_puxadores == 0 or rule.puxador_adicional_quadro_fechado:
+    usa_puxador_fixo = (
+        float(getattr(item, "comprimento_puxador_mm", None) or 0.0) > 0.0
+        or float(getattr(rule, "comprimento_fixo_puxador_mm", 0.0) or 0.0) > 0.0
+    ) and (item.qtd_puxadores > 0)
+
+    if item.qtd_puxadores == 0 or rule.puxador_adicional_quadro_fechado or usa_puxador_fixo:
         desc_l = round(2.0 * lat, 3)
         desc_a = round(2.0 * lat, 3)
         regra_l = "2x Lateral"

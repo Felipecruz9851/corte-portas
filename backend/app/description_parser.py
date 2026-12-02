@@ -79,6 +79,7 @@ class ExtractedItem:
     acabamento_perfil: str = ""
     acabamento_placa: str = ""
     furacao: str = ""
+    comprimento_puxador_mm: Optional[float] = None
     warnings: List[str] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
@@ -132,6 +133,8 @@ def _extract_categoria_subcategoria(upper: str) -> tuple[str, str]:
         return "FRENTE BASCULA", "BASCULA INVERSA"
     if "FRENTE BASCULA" in upper:
         return "FRENTE BASCULA", "BASCULA COMUM"
+    if "FRENTE DUO" in upper:
+        return "FRENTE BASCULA", "FRENTE DUO"
 
     if any(
         k in upper
@@ -194,6 +197,12 @@ def _extract_modelo(upper: str, categoria: str, codigo: str = "") -> tuple[str, 
 
     if "CLEAR_S" in upper or "CLEAR S/" in upper or "CLEAR S " in upper:
         return "CLEAR S", "CLEAR_S", codigo_perfil
+
+    if "MULTIFUNZIONE" in upper and "CLEAR" in upper:
+        return "CLEAR S", "CLEAR MULTIFUNZIONE", codigo_perfil
+
+    if "FRENTE DUO" in upper:
+        return "CLEAR S", "FRENTE DUO", codigo_perfil
 
     if "CLEAR G" in upper:
         return "CLEAR G", "CLEAR G", codigo_perfil
@@ -381,12 +390,37 @@ def _extract_lado_e_folha(upper: str) -> tuple[str, str]:
     return "N/A", posicao_folha
 
 
+def _extract_comprimento_puxador_mm(upper: str) -> Optional[float]:
+    """Varre a descrição procurando comprimento fixo explícito de puxador (em mm)."""
+    # 1) Padrão explícito PUX.SMART <N>MM (ex.: COM PUX.SMART 1000MM)
+    m_smart = re.search(r"PUX\.?\s*SMART\s*(\d+(?:[.,]\d+)?)\s*MM\b", upper)
+    if m_smart:
+        val = float(m_smart.group(1).replace(",", "."))
+        return val if val > 0 else None
+
+    # 2) Padrões gerais: PUXADOR FIXO 100MM, PUXADOR SLIM 300MM, PUXADOR 100MM, PUX. 150MM
+    for m_tok in re.finditer(r"(?:^|[^A-Z0-9])(?:PUXADOR|PUX\.)", upper):
+        tail = upper[m_tok.end() : m_tok.end() + 45]
+        seg = re.split(
+            r"[-_]|(?:\b(?:LARGURA|ALTURA|PROFUNDIDADE|PERFIL|PLACA|VIDRO|ESPELHO|FURACAO|SISTEMA|DIVISORIA|TRAVESSA|VAO|DIAM)\b)",
+            tail,
+            maxsplit=1,
+        )[0]
+        m_len = re.search(r"\b(\d+(?:[.,]\d+)?)\s*MM\b", seg)
+        if m_len:
+            val = float(m_len.group(1).replace(",", "."))
+            if val > 0:
+                return val
+
+    return None
+
+
 def _extract_puxadores(
     upper: str, categoria: str, lado: str
-) -> tuple[bool, int, str, str]:
-    """Retorna (tem_puxador, qtd_puxadores, posicao_puxador, tipo_puxador)."""
+) -> tuple[bool, int, str, str, Optional[float]]:
+    """Retorna (tem_puxador, qtd_puxadores, posicao_puxador, tipo_puxador, comprimento_puxador_mm)."""
     if categoria in ("LINHA ALLU", "CRISTALEIRA", "PRATELEIRA / TAMPO VISOR"):
-        return False, 0, "SEM PUXADOR", ""
+        return False, 0, "SEM PUXADOR", "", None
 
     # Casos explícitos sem puxador / sem usinagem
     if any(
@@ -401,16 +435,22 @@ def _extract_puxadores(
             "SEM USINAGEM",
         )
     ):
-        return False, 0, "SEM PUXADOR", ""
+        return False, 0, "SEM PUXADOR", "", None
+
+    comprimento_puxador_mm = _extract_comprimento_puxador_mm(upper)
 
     # Tipo de puxador (quando especificado)
     tipo_puxador = ""
-    m_smart = re.search(r"PUX\.?\s*SMART\s*(\d+\s*MM)?", upper)
+    m_smart = re.search(r"PUX\.?\s*SMART\s*(\d+(?:[.,]\d+)?\s*MM)?", upper)
     if m_smart:
         size = (m_smart.group(1) or "").strip()
         tipo_puxador = f"PUX.SMART {size}".strip()
     elif "PUXADOR SLIM" in upper:
-        tipo_puxador = "PUXADOR SLIM"
+        tipo_puxador = (
+            f"PUXADOR SLIM {comprimento_puxador_mm:g}MM"
+            if comprimento_puxador_mm
+            else "PUXADOR SLIM"
+        )
     elif "USINADO" in upper:
         tipo_puxador = "USINADO NO PERFIL"
     elif "INCLINADO" in upper:
@@ -421,10 +461,13 @@ def _extract_puxadores(
         tipo_puxador = "PERFIL DJEI (6817)"
     elif "GROOVE" in upper:
         tipo_puxador = "PERFIL GROOVE"
-    elif "CLEAR_S" in upper or "CLEAR G" in upper:
+    elif "CLEAR_S" in upper or "CLEAR G" in upper or "MULTIFUNZIONE" in upper or "FRENTE DUO" in upper:
         tipo_puxador = "PUXADOR CLEAR"
     elif "RISK" in upper:
         tipo_puxador = "USINADO RISK"
+
+    if comprimento_puxador_mm and not tipo_puxador:
+        tipo_puxador = f"PUXADOR FIXO {comprimento_puxador_mm:g}MM"
 
     # Caso 2 puxadores (dois lados)
     if any(
@@ -436,50 +479,57 @@ def _extract_puxadores(
             "DOS DOIS LADOS",
         )
     ):
-        return True, 2, "DUPLO (DIREITA E ESQUERDA)", tipo_puxador or "DUPLO"
+        return True, 2, "DUPLO (DIREITA E ESQUERDA)", tipo_puxador or "DUPLO", comprimento_puxador_mm
 
     # Posição explícita: SUPERIOR
     if "PUXADOR SUPERIOR" in upper or "USINADO SUPERIOR" in upper:
         if categoria == "FRENTE GAVETA":
-            return True, 1, "SUPERIOR", tipo_puxador
-        return True, 1, "SUPERIOR", tipo_puxador
+            return True, 1, "SUPERIOR", tipo_puxador, comprimento_puxador_mm
+        return True, 1, "SUPERIOR", tipo_puxador, comprimento_puxador_mm
 
     # Posição explícita: LATERAL
     if "PUXADOR LATERAL" in upper or "USINADO LATERAL" in upper or "INCLINADO LATERAL" in upper:
         pos = f"LATERAL ({lado})" if lado in ("DIREITA", "ESQUERDA") else "LATERAL"
-        return True, 1, pos, tipo_puxador
+        return True, 1, pos, tipo_puxador, comprimento_puxador_mm
 
     # Frentes de Báscula e Gaveta com puxador
     if categoria in ("FRENTE BASCULA", "FRENTE GAVETA"):
         if (
-            "C/PUXADOR" in upper
+            comprimento_puxador_mm is not None
+            or "C/PUXADOR" in upper
             or "C/ PUXADOR" in upper
             or "_PUXADOR" in upper
+            or "PUXADOR FIXO" in upper
             or "USINADO" in upper
             or "CATCH" in upper
             or "DJEI" in upper
+            or "FRENTE DUO" in upper
+            or "MULTIFUNZIONE" in upper
         ):
-            return True, 1, "HORIZONTAL (BASCULA/GAVETA)", tipo_puxador
-        return False, 0, "SEM PUXADOR", ""
+            return True, 1, "HORIZONTAL (BASCULA/GAVETA)", tipo_puxador, comprimento_puxador_mm
+        return False, 0, "SEM PUXADOR", "", None
 
     # Portas de bater / correr / passagem que informam o lado do puxador implicitamente
     if categoria in ("PORTA DE BATER", "PORTA DE CORRER", "PORTA PASSAGEM / DIVISORIA"):
         if (
-            "C/PUXADOR" in upper
+            comprimento_puxador_mm is not None
+            or "C/PUXADOR" in upper
             or "C/ PUXADOR" in upper
             or "_PUXADOR" in upper
             or "COM PUX" in upper
+            or "PUXADOR FIXO" in upper
             or "PUXADOR SLIM" in upper
             or "RISK" in upper
             or "DJEI" in upper
             or "GROOVE" in upper
             or "CORRER INTEIRA" in upper
+            or "MULTIFUNZIONE" in upper
         ):
             if lado in ("DIREITA", "ESQUERDA"):
-                return True, 1, f"LATERAL ({lado})", tipo_puxador
-            return True, 1, "LATERAL", tipo_puxador
+                return True, 1, f"LATERAL ({lado})", tipo_puxador, comprimento_puxador_mm
+            return True, 1, "LATERAL", tipo_puxador, comprimento_puxador_mm
 
-    return False, 0, "SEM PUXADOR", ""
+    return False, 0, "SEM PUXADOR", "", None
 
 
 def _extract_divisorias(upper: str) -> tuple[bool, int, List[float], str]:
@@ -636,9 +686,13 @@ def parse_description(row: RawOpRow) -> ExtractedItem:
     eh_especial = bool(re.search(r"\b(?:ESPECIAL|ESPCIAL|ESP)\b|^ESP-", upper))
 
     lado, posicao_folha = _extract_lado_e_folha(upper)
-    tem_puxador, qtd_puxadores, posicao_puxador, tipo_puxador = _extract_puxadores(
-        upper, categoria, lado
-    )
+    (
+        tem_puxador,
+        qtd_puxadores,
+        posicao_puxador,
+        tipo_puxador,
+        comprimento_puxador_mm,
+    ) = _extract_puxadores(upper, categoria, lado)
     tem_divisorias, qtd_divisorias, divisorias_mm, detalhe_divisorias = _extract_divisorias(
         upper
     )
@@ -691,6 +745,7 @@ def parse_description(row: RawOpRow) -> ExtractedItem:
         qtd_puxadores=qtd_puxadores,
         posicao_puxador=posicao_puxador,
         tipo_puxador=tipo_puxador,
+        comprimento_puxador_mm=comprimento_puxador_mm,
         tem_divisorias=tem_divisorias,
         qtd_divisorias=qtd_divisorias,
         divisorias_mm=divisorias_mm,

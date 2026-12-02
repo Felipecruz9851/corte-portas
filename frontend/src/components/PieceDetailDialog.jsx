@@ -214,6 +214,10 @@ export default function PieceDetailDialog({
           "Puxadores",
           `${item.qtd_puxadores}x · ${item.posicao_puxador} ${
             item.tipo_puxador ? `(${item.tipo_puxador})` : ""
+          }${
+            item.comprimento_puxador_mm > 0
+              ? ` · Fixo ${fmtNum(item.comprimento_puxador_mm)} mm`
+              : ""
           }`,
         ],
         [

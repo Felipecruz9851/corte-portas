@@ -1,7 +1,7 @@
 ---
 modulo: "catalogo-modelos-portas"
 tipo: "dominio"
-data_atualizacao: 2026-11-25
+data_atualizacao: 2026-12-02
 tags: [regras-negocio, catalogo, modelos, portas, particularidades]
 ---
 
@@ -13,22 +13,22 @@ tags: [regras-negocio, catalogo, modelos, portas, particularidades]
 
 ## 1. Matriz Comparativa dos 12 Modelos
 
-Snapshot fiel da configuração vigente em `./backend/app/data/regras_corte.json` (`2026-11-25`):
+Snapshot fiel da configuração vigente em `./backend/app/data/regras_corte.json` (`2026-12-02`):
 
-| Modelo | Tipo Corte | Desc. V / H / Div (mm) | Larg. Quadro / Pux. / Adj. (mm) | Vidro Lat. / Pux. (mm/lado) | Cód. Perfil (Lat / Pux) | Puxador? | Particularidade Principal |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`ALLU`** | `90° (Explícito)` | `0 / 24 / 24` | `12 / 12 / 0` | `0 / 0` | vazio / vazio | Não (`0`) | Quadro + divisórias, multiplicador `qtd_estruturas`, Formato U, Barra Avulsa, sem vidro. |
-| **`CATCH`** | `45°` | `0 / 0 / 0` | `0 / 0 / 0` | `0 / 0` | vazio / vazio | Sim (`5307/5317`) | Compartilha perfil lateral `5307` com `DJEI` e `PERFIL 5307`. |
-| **`PERFIL 5307`** | `45°` | `0 / 0 / 0` | `0 / 0 / 0` | `0 / 0` | vazio / vazio | Não (`S/PUXADOR`) | Sempre sem puxador; detectado apenas por `PERFIL 5307 S/PUXADOR`. |
-| **`DJEI`** | `45°` | `0 / 0 / 0` | `0 / 0 / 0` | **`5 / 20`** | vazio / vazio | Sim (exceto Visor / `S/PUXADOR`) | Atende portas (`5307/6817`) e Tampo/Prateleira Visor; desconto de vidro já calibrado (`5/20`) desativa fallback explícito do Visor. |
-| **`CLEAR S`** | `45°` | `0 / 0 / 0` | `0 / 0 / 0` | `0 / 0` | vazio / vazio | Condicional | Armadilha `CLEAR_S_PUXADOR` (com puxador) vs `CLEAR S/PUXADOR` (sem puxador). |
-| **`CLEAR G`** | `45°` | `0 / 0 / 0` | **`45 / 80 / 35`** | `0 / 0` | vazio / vazio | Sim | Perfil assimétrico: `-35 mm` automático nas barras perpendiculares ao puxador (`-70 mm` se duplo). |
-| **`RISK`** | `45° / 90° (Misto)` | `0 / 0 / 0` | `0 / 0 / 0` | `0 / 0` | `RISK` / `RISK` | Implícito (exceto `SEM USINAGEM`/`SEM PUXADOR`) | **Quadro fechado + puxador adicional (`puxador_adicional_quadro_fechado = true`):** 4 peças no quadro (`45° / 45°`) + 1 peça de puxador (`90° / 90°`) = **5 peças/porta** (`4` se sem puxador; `6` se duplo). 4 subtipos (`USINADO`, `INCLINADO`, `SEM USINAGEM`, `RISK`) e fallback `2PTAG`. |
-| **`GROOVE`** | `45°` | `0 / 0 / 0` | `0 / 0 / 0` | `0 / 0` | vazio / vazio | Implícito em portas | Espelheira / Sistema Avante. |
-| **`INTEIRA`** | `45°` | `0 / 0 / 0` | `0 / 0 / 0` | `0 / 0` | vazio / vazio | Implícito em portas | Detectado por `CORRER INTEIRA`; frequente em Passagem Suspensa / Cascata com `PUX.SMART`. |
-| **`SINGULAR`** | `45°` | `0 / 0 / 0` | `0 / 0 / 0` | `0 / 0` | vazio / vazio | Condicional | Detectado por `CORRER SINGULAR`; divisórias geradas por `VAO INFERIOR/CENTRAL/SUPERIOR`. |
-| **`MINI KENDO + BAGUETE`** | `90° (Explícito)` | `0 / 0 / 0` | `0 / 0 / 0` | `0 / 0` | vazio / vazio | Não (`0`) | Cristaleira Provence Urda (`3PERUNO6BG215B`); usa medidas explícitas `02 UNIDADES MEDIDA H MM E 02 UNIDADES MEDIDA V MM`. |
-| **`OUTRO`** | `45°` | `0 / 0 / 0` | `0 / 0 / 0` | `0 / 0` | vazio / vazio | Condicional | Regra sentinela obrigatória; emite warning de modelo não reconhecido. |
+| Modelo | Tipo Corte | Desc. V / H / Div (mm) | Larg. Quadro / Pux. / Adj. (mm) | Vidro Lat. / Pux. (mm/lado) | Cód. Perfil (Lat / Pux) | Pux. Fixo (mm) | Particularidade Principal |
+| :--- | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
+| **`ALLU`** | `90° (Explícito)` | `0 / 24 / 24` | `12 / 12 / 0` | `0 / 0` | vazio / vazio | `0` | Quadro + divisórias, multiplicador `qtd_estruturas`, Formato U, Barra Avulsa, sem vidro. |
+| **`CATCH`** | `45°` | `0 / 0 / 0` | `53 / 53 / 0` | `2 / 2` | `3PER00RM119` / `3PER00RM172` | `0` | Compartilha perfil lateral simétrico `3PER00RM119` com `DJEI` e `PERFIL 5307`. |
+| **`PERFIL 5307`** | `45°` | `0 / 0 / 0` | `53 / 0 / 0` | `2 / 2` | `3PER00RM119` / vazio | `0` | Sempre sem puxador; unificado com `DJEI` e `CATCH` no grupo `3PER00RM119`. |
+| **`DJEI`** | `45°` | `0 / 0 / 0` | `53 / 68 / 15` | `2 / 17` | `3PER00RM119` / `3PER00RM171` | `0` | Atende portas (`5307/6817`) e Tampo/Prateleira Visor (`-2/-2 mm` no vidro sem puxador). |
+| **`CLEAR S`** | `45° / 90° (Misto)` | `0 / 0 / 0` | `45 / 0 / 0` | `2 / 2` | `3PER0003895` / `3PERALUMPUX` | **`100`** | Quadro fechado 4 pçs (`45°`) + puxador fixo `100 mm` (`90°`). Atende `CLEAR_S`, `CLEAR MULTIFUNZIONE` e `FRENTE DUO`. |
+| **`CLEAR G`** | `45°` | `0 / 0 / 0` | `45 / 79 / 35` | `2 / 37` | `3PER0003895` / `3PER0003907` | `0` | Perfil assimétrico: `-35 mm` nas barras adjacentes ao puxador (`-70 mm` se duplo) e `-37 mm` no vidro lado puxador. |
+| **`RISK`** | `45° / 90° (Misto)` | `0 / 0 / 60` | `30 / 30 / 60` | `0 / 0` | `RISK` / `RISKpx` | `0` | **Quadro fechado + puxador adicional (`puxador_adicional_quadro_fechado = true`):** 4 peças no quadro (`45°/45°`) + puxador adicional (`90°/90°`) = **5 peças/porta**. |
+| **`GROOVE`** | `45°` | `0 / 0 / 0` | `0 / 0 / 0` | `0 / 0` | vazio / vazio | `0` | Espelheira / Sistema Avante. |
+| **`INTEIRA`** | `45°` | `0 / 0 / 0` | `0 / 0 / 0` | `0 / 0` | vazio / vazio | `0` | Detectado por `CORRER INTEIRA`; quando traz `PUX.SMART <N>MM` na descrição, a varredura fecha o quadro (4 pçs) + puxador fixo `N mm` (`90°`). |
+| **`SINGULAR`** | `45°` | `0 / 0 / 0` | `0 / 0 / 0` | `0 / 0` | vazio / vazio | `0` | Detectado por `CORRER SINGULAR`; divisórias geradas por `VAO INFERIOR/CENTRAL/SUPERIOR`. |
+| **`MINI KENDO + BAGUETE`** | `90° (Explícito)` | `0 / 0 / 0` | `0 / 0 / 0` | `0 / 0` | vazio / vazio | `0` | Cristaleira Provence Urda (`3PERUNO6BG215B`); usa medidas explícitas `02 UNIDADES MEDIDA H MM E 02 UNIDADES MEDIDA V MM`. |
+| **`OUTRO`** | `45°` | `0 / 0 / 0` | `0 / 0 / 0` | `0 / 0` | vazio / vazio | `0` | Regra sentinela obrigatória; emite warning de modelo não reconhecido. |
 
 ---
 

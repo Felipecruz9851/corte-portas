@@ -418,6 +418,14 @@ export default function ItemsTab({ items, onSelectItem }) {
                           {it.qtd_puxadores}x
                         </span>
                         <span className="text-xs">{it.posicao_puxador}</span>
+                        {it.comprimento_puxador_mm > 0 && (
+                          <span
+                            title="Comprimento fixo de puxador detectado na descrição da OP"
+                            className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono font-medium border border-lider-charcoal/30 bg-lider-canvas text-lider-charcoal rounded-[2px]"
+                          >
+                            Fixo {fmtNum(it.comprimento_puxador_mm)}mm
+                          </span>
+                        )}
                       </span>
                     ) : (
                       <span className="inline-flex items-center px-1.5 py-0.5 text-[11px] border border-lider-border bg-lider-canvas text-lider-muted rounded-[2px]">

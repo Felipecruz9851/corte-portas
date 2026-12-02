@@ -1,7 +1,7 @@
 ---
 modulo: "description_parser.py + cutting_engine.py"
 tipo: "dominio"
-data_atualizacao: 2026-11-25
+data_atualizacao: 2026-12-02
 tags: [regras-negocio, calculo, parametros, portas]
 ---
 
@@ -13,12 +13,15 @@ tags: [regras-negocio, calculo, parametros, portas]
 
 - **Variáveis de Entrada Obrigatórias:**
   - `RawOpRow` (`codigo`, `descricao`, `quantidade`, `op`, `pedido`, `data_entrega`, `ambiente`) extraído por `./backend/app/html_parser.py`.
-  - `regras_corte.json`: `codigo_perfil_lateral`, `codigo_perfil_puxador`, `desconto_vertical_mm`, `desconto_horizontal_mm`, `desconto_divisoria_mm`, `largura_perfil_quadro_mm`, `largura_perfil_puxador_mm`, `desconto_adjacente_puxador_mm`, `desconto_vidro_lateral_mm`, `desconto_vidro_puxador_mm`, `puxador_adicional_quadro_fechado` e `tipo_corte` por modelo.
+  - `regras_corte.json`: `codigo_perfil_lateral`, `codigo_perfil_puxador`, `desconto_vertical_mm`, `desconto_horizontal_mm`, `desconto_divisoria_mm`, `largura_perfil_quadro_mm`, `largura_perfil_puxador_mm`, `desconto_adjacente_puxador_mm`, `desconto_vidro_lateral_mm`, `desconto_vidro_puxador_mm`, `puxador_adicional_quadro_fechado`, `comprimento_fixo_puxador_mm` e `tipo_corte` por modelo.
 - **Condicionais Críticas:**
   - **ALLU (`ESCADA`, `NICHO`, `LATERAL`, `PE`, `ILHA`):** Um quadro externo fechado (`2` verticais na altura + `2` horizontais na largura, ou `1` horizontal se `ALLU EM U`) somado às divisórias internas na largura (`qtd_divisorias`), multiplicado por `quantidade * qtd_estruturas`.
-  - **`CLEAR_S_PUXADOR` vs `S/PUXADOR`:** `CLEAR_S_PUXADOR` identifica o modelo `CLEAR S` com puxador; ausência de puxador ocorre apenas com `S/PUXADOR`, `SEM PUXADOR`, `SEM PUXADRO`, `_SEM PUX` ou `SEM USINAGEM`.
+  - **`CLEAR_S_PUXADOR` vs `S/PUXADOR`:** `CLEAR_S_PUXADOR`, `CLEAR ... MULTIFUNZIONE` e `FRENTE DUO` identificam o modelo `CLEAR S` com puxador; ausência de puxador ocorre apenas com `S/PUXADOR`, `SEM PUXADOR`, `SEM PUXADRO`, `_SEM PUX` ou `SEM USINAGEM`.
   - **Portas e Frentes:** Separa barras com perfil puxador (`SUPERIOR`, `HORIZONTAL`, `LATERAL (DIREITA/ESQUERDA)` ou `DUPLO`) das demais barras do quadro, e adiciona travessas internas quando há `TRAVESSA`/`DIVISAO` ou `VAO`.
-  - **Quadro Fechado + Puxador Adicional (`puxador_adicional_quadro_fechado`, padrão no `RISK`):** Emite sempre o quadro fechado de 4 barras (`2x Vertical Quadro` + `2x Horizontal Quadro`, ângulo `angulo_corte_quadro`, `45°/45°` no `RISK`) e soma a(s) barra(s) adicional(is) de puxador (`1x` no ângulo `angulo_corte_puxador` = `90°/90°` no `RISK`, totalizando **5 peças/porta**, ou `2x` = **6 peças** quando duplo; `0` = **4 peças** quando sem puxador), mantendo o mesmo `codigo_perfil` (`RISK`) para otimizar quadro e puxador juntos nas barras de 6 m.
+  - **Quadro Fechado + Puxador Adicional (`puxador_adicional_quadro_fechado`, padrão no `RISK` e `CLEAR S`):** Emite sempre o quadro fechado de 4 barras (`2x Vertical Quadro` + `2x Horizontal Quadro`, ângulo `angulo_corte_quadro`, `45°/45°`) e soma a(s) barra(s) adicional(is) de puxador (`1x` no ângulo `angulo_corte_puxador` = `90°/90°`, totalizando **5 peças/porta**, ou `2x` = **6 peças** quando duplo; `0` = **4 peças** quando sem puxador), e o vidro utiliza sempre `2x Lateral`.
+  - **Puxador Fixo (Varredura na Descrição + Opção por Modelo):**
+    - Em `./backend/app/description_parser.py`, `_extract_comprimento_puxador_mm()` varre a descrição procurando comprimento fixo explícito junto ao token de puxador (`PUX.SMART 1000MM`, `PUXADOR FIXO 100MM`, `PUXADOR SLIM 300MM`, `PUXADOR DE 200MM`, etc.), populando `ExtractedItem.comprimento_puxador_mm`.
+    - Em `./backend/app/cutting_engine.py`, a medida detectada na descrição prevalece sobre `rule.comprimento_fixo_puxador_mm` (ex.: `100.0 mm` configurado em `CLEAR S`). Sempre que um comprimento fixo `> 0` estiver ativo para item com puxador, o motor fecha automaticamente o quadro com 4 peças (`aq / aq`), emite a(s) barra(s) `Puxador Fixo ...` com o comprimento fixo (desconto `0.0`, ângulo `90° / 90°` quando oriundo da descrição ou `ap / ap` da regra) e calcula o vidro como `2x Lateral`.
   - **Desconto em Peças Adjacentes ao Puxador (ex.: `CLEAR G`):** Quando o perfil puxador é mais largo que o perfil quadro (ex.: `80 mm - 45 mm = 35 mm`) e o modelo não usa `puxador_adicional_quadro_fechado`, o valor `desconto_adjacente_puxador_mm` é somado automaticamente às barras perpendiculares ao puxador:
     - Puxador `SUPERIOR` / `HORIZONTAL`: desconta `1x` nas `2` barras **Verticais Quadro**.
     - Puxador `LATERAL` (1 lado): desconta `1x` nas `2` barras **Horizontais Quadro** (e nas travessas divisórias internas).
