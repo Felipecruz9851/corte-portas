@@ -6,7 +6,7 @@ import json
 from collections import defaultdict
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 from app.description_parser import ExtractedItem
 
@@ -63,7 +63,7 @@ class CuttingRule:
     comprimento_fixo_puxador_mm: float = 0.0
     observacao: str = ""
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
 
@@ -96,7 +96,7 @@ class CutGlass:
             4,
         )
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
         data["area_m2"] = self.area_m2
         return data
@@ -139,7 +139,7 @@ class CutBar:
     def angulos_corte(self) -> str:
         return format_cut_angles(self.angulo_esq, self.angulo_dir)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
         data["total_mm"] = self.total_mm
         data["total_metros"] = round(self.total_mm / 1000.0, 3)
@@ -147,9 +147,9 @@ class CutBar:
         return data
 
 
-def load_rules(path: Path = RULES_FILE) -> Dict[str, CuttingRule]:
+def load_rules(path: Path = RULES_FILE) -> dict[str, CuttingRule]:
     raw = json.loads(path.read_text(encoding="utf-8"))
-    rules: Dict[str, CuttingRule] = {}
+    rules: dict[str, CuttingRule] = {}
     for key, val in raw.items():
         data = dict(val)
         q_def, p_def, d_def = default_angles_for_tipo_corte(
@@ -181,7 +181,7 @@ def load_rules(path: Path = RULES_FILE) -> Dict[str, CuttingRule]:
     return rules
 
 
-def save_rules(rules: Dict[str, CuttingRule], path: Path = RULES_FILE) -> None:
+def save_rules(rules: dict[str, CuttingRule], path: Path = RULES_FILE) -> None:
     payload = {k: v.to_dict() for k, v in rules.items()}
     path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
 
@@ -199,12 +199,12 @@ def _qty_int(item: ExtractedItem) -> int:
 
 
 def compute_item_cuts(
-    item: ExtractedItem, rules: Dict[str, CuttingRule]
-) -> List[CutBar]:
+    item: ExtractedItem, rules: dict[str, CuttingRule]
+) -> list[CutBar]:
     """Decompõe um item construtivo nas barras individuais de corte."""
     rule = rules.get(item.modelo) or rules["OUTRO"]
     op_qty = _qty_int(item)
-    bars: List[CutBar] = []
+    bars: list[CutBar] = []
 
     q_def, p_def, d_def = default_angles_for_tipo_corte(rule.tipo_corte)
     aq = _norm_angle(getattr(rule, "angulo_corte_quadro", None), q_def)
@@ -587,14 +587,14 @@ def compute_item_cuts(
 
 
 def build_cutting_plan(
-    items: List[ExtractedItem], rules: Dict[str, CuttingRule]
-) -> tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    items: list[ExtractedItem], rules: dict[str, CuttingRule]
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Gera a lista detalhada de corte por OP e o resumo agrupado para serra."""
-    detailed_bars: List[CutBar] = []
+    detailed_bars: list[CutBar] = []
     for item in items:
         detailed_bars.extend(compute_item_cuts(item, rules))
 
-    grouped: Dict[tuple, Dict[str, Any]] = {}
+    grouped: dict[tuple, dict[str, Any]] = {}
     for bar in detailed_bars:
         key = (
             bar.modelo,
@@ -634,7 +634,7 @@ def build_cutting_plan(
         entry["total_mm"] = round(entry["total_mm"] + bar.total_mm, 3)
         entry["ops"].add(bar.op)
 
-    summary_list: List[Dict[str, Any]] = []
+    summary_list: list[dict[str, Any]] = []
     for entry in grouped.values():
         ops_sorted = sorted(entry["ops"])
         summary_list.append(
@@ -674,8 +674,8 @@ def build_cutting_plan(
 
 
 def compute_item_glasses(
-    item: ExtractedItem, rules: Dict[str, CuttingRule]
-) -> List[CutGlass]:
+    item: ExtractedItem, rules: dict[str, CuttingRule]
+) -> list[CutGlass]:
     """Calcula a(s) medida(s) de corte do vidro/placa com base nos descontos por lado."""
     if item.categoria == "LINHA ALLU" or item.eh_barra_avulsa:
         return []
@@ -774,14 +774,14 @@ def compute_item_glasses(
 
 
 def build_glass_cutting_plan(
-    items: List[ExtractedItem], rules: Dict[str, CuttingRule]
-) -> tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    items: list[ExtractedItem], rules: dict[str, CuttingRule]
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Gera a lista detalhada de corte de vidros por OP e o resumo agrupado."""
-    detailed_glasses: List[CutGlass] = []
+    detailed_glasses: list[CutGlass] = []
     for item in items:
         detailed_glasses.extend(compute_item_glasses(item, rules))
 
-    grouped: Dict[tuple, Dict[str, Any]] = {}
+    grouped: dict[tuple, dict[str, Any]] = {}
     for g in detailed_glasses:
         key = (
             g.modelo,
@@ -808,7 +808,7 @@ def build_glass_cutting_plan(
         entry["area_m2"] = round(entry["area_m2"] + g.area_m2, 4)
         entry["ops"].add(g.op)
 
-    summary_list: List[Dict[str, Any]] = []
+    summary_list: list[dict[str, Any]] = []
     for entry in grouped.values():
         ops_sorted = sorted(entry["ops"])
         summary_list.append(
@@ -840,10 +840,10 @@ def build_glass_cutting_plan(
 
 
 def compute_kpis(
-    items: List[ExtractedItem],
-    detailed_bars: List[Dict[str, Any]],
-    detailed_glasses: List[Dict[str, Any]] | None = None,
-) -> Dict[str, Any]:
+    items: list[ExtractedItem],
+    detailed_bars: list[dict[str, Any]],
+    detailed_glasses: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     """Calcula indicadores consolidados da consulta."""
     total_itens = len(items)
     total_pecas_op = sum(_qty_int(i) for i in items)
@@ -858,8 +858,8 @@ def compute_kpis(
     total_puxadores = sum(_qty_int(i) * i.qtd_puxadores for i in items)
     itens_especiais = sum(1 for i in items if i.eh_especial)
 
-    por_modelo: Dict[str, int] = defaultdict(int)
-    por_posicao_puxador: Dict[str, int] = defaultdict(int)
+    por_modelo: dict[str, int] = defaultdict(int)
+    por_posicao_puxador: dict[str, int] = defaultdict(int)
     for it in items:
         por_modelo[it.modelo] += _qty_int(it)
         por_posicao_puxador[it.posicao_puxador] += _qty_int(it)
