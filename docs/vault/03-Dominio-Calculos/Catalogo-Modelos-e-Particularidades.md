@@ -1,7 +1,7 @@
 ---
 modulo: "catalogo-modelos-portas"
 tipo: "dominio"
-data_atualizacao: 2026-12-02
+data_atualizacao: 2026-12-07
 tags: [regras-negocio, catalogo, modelos, portas, particularidades]
 ---
 
@@ -40,11 +40,18 @@ Snapshot fiel da configuração vigente em `./backend/app/data/regras_corte.json
   - `2NICHAZTWOY9D1`: `NICHO ALLU - PRODUZIR DUAS ESCADAS - LARGURA 348 - ALTURA 752 - DIVISORIA 1 - 376.5MM - ACABAMENTO LACA METALIZADA FOSCASTEEL - METALIZADA FOSCA`
   - `2LATALW6EGLJW1`: `LATERAL NICHO ALLU - PRODUZIR UMA ESCADA - LARGURA 150 - ALTURA 1000 - ACABAMENTO LACA PADRAO CARBONO - FOSCA`
   - `2PEALU2RFV1VF1`: `PE ALLU - PRODUZIR UMA ESCADA - LARGURA 600 - ALTURA 643 - ACABAMENTO LACA PADRAO BRANCA - FOSCA`
+  - `ILHA ALLU`: `ILHA ALLU - PRODUZIR TRES ESCADAS - LARGURA 500 - ALTURA 1951 - DIVISORIA 1 - 425.5MM - DIVISORIA 2 - 1442.5MM - ACABAMENTO LACA METALIZADA FOSCA STEEL - METALIZADA FOSCA`
 - **Cálculo Passo a Passo (com `desconto_vertical_mm=0`, `desconto_horizontal_mm=24`, `desconto_divisoria_mm=24`):**
   - Para o item `2NICHAZTWOY9D1` (`quantidade=1`, `PRODUZIR DUAS ESCADAS` → `qtd_estruturas=2`, `fator = 1 * 2 = 2`):
     - `Montante Vertical ALLU`: `2 * 2 = 4` barras de `752 - 0 = 752.0 mm`
     - `Travessa Quadro ALLU (Sup/Inf)`: `2 * 2 = 4` barras de `348 - 24 = 324.0 mm` (ou `1 * 2 = 2` barras se `ALLU EM U` / `FORMATO DE U`)
     - `Divisória Interna ALLU`: `1 * 2 = 2` barras de `348 - 24 = 324.0 mm`
+  - **Regra específica `ILHA ALLU` (quadro aberto — não fecha o quadro):**
+    - Composta por **2 alturas** + **1 lateral/travessa** + divisórias internas por escada (`fator = quantidade * qtd_estruturas`):
+    - `Montante Vertical ALLU (Ilha)`: `2 * fator` barras na `altura` (`altura - desconto_vertical_mm`), cortadas com **uma ponta 45° e outra ponta reta 90°** (`45° / 90°`).
+    - `Travessa Quadro ALLU (Ilha)`: `1 * fator` barra na `largura` (`largura - desconto_horizontal_mm`), cortada em **`45° / 45°`**.
+    - `Divisória Interna ALLU`: `qtd_divisorias * fator` barras na `largura` (`largura - desconto_divisoria_mm`), em `90° / 90°`.
+    - No exemplo acima (`TRES ESCADAS`, `500 x 1951`, 2 divisórias): `6x 1951.0 mm [45° / 90°]` + `3x 476.0 mm [45° / 45°]` + `6x 476.0 mm [90° / 90°]` = **15 barras**.
   - Se for barra avulsa (`SOMENTE A BARRA`, `CORTAR BARRA COM`, `APENAS A BARRA`, `APENAR A BARRA`, `PERFIL LINEAR`): gera `op_qty * qtd_estruturas` barras `Barra Linear Avulsa` com `desconto_mm = 0.0`.
   - **Vidros:** nunca gera corte de vidro/placa.
 - **Particularidades e Manutenção:**
@@ -166,7 +173,7 @@ Snapshot fiel da configuração vigente em `./backend/app/data/regras_corte.json
 
 | Categoria | Subcategorias Possíveis | Força `qtd_puxadores = 0`? | Ramo Especial em `compute_item_cuts` / `compute_item_glasses`? | Observação de Manutenção |
 | :--- | :--- | :--- | :--- | :--- |
-| **`LINHA ALLU`** | `ESCADA ALLU`, `LATERAL NICHO ALLU`, `NICHO ALLU`, `ILHA ALLU`, `PE ALLU`, `ALLU EM U`, `BARRA ALLU` | **Sim** | **Sim** (ramo ALLU + multiplicador `qtd_estruturas` + `eh_formato_u` + sem vidro) | `LATERAL NICHO ALLU` precisa vir antes de `NICHO ALLU`. |
+| **`LINHA ALLU`** | `ESCADA ALLU`, `LATERAL NICHO ALLU`, `NICHO ALLU`, `ILHA ALLU`, `PE ALLU`, `ALLU EM U`, `BARRA ALLU` | **Sim** | **Sim** (ramo ALLU + `qtd_estruturas` + `eh_formato_u` + `ILHA ALLU` quadro aberto `45°/90°` + sem vidro) | `ILHA ALLU` e `LATERAL NICHO ALLU` precedem `ESCADA ALLU`/`NICHO ALLU`. |
 | **`CRISTALEIRA`** | `FRENTE PROVENCE URDA` | **Sim** | **Sim** (cortes explícitos `corte_h_mm` e `corte_v_mm`) | Exige padrão `PLACA LARGURA X ALTURA` + `02 UNIDADES MEDIDA...`. |
 | **`PRATELEIRA / TAMPO VISOR`** | `TAMPO GAVETEIRO VISOR`, `PRATELEIRA VISOR` | **Sim** | **Sim (no vidro)** — fallback para medida explícita apenas se descontos de vidro forem `0.0` | `altura_mm` armazena a **profundidade** da peça. |
 | **`FRENTE GAVETA`** | `FRENTE GAVETA` | Não | Não (ramo geral; puxador mapeado como `HORIZONTAL (BASCULA/GAVETA)`) | Requer `C/PUXADOR`, `_PUXADOR`, `USINADO`, `CATCH` ou `DJEI` para ter puxador. |

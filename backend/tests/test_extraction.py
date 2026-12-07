@@ -1006,6 +1006,135 @@ class TestExtractionAndCutting(unittest.TestCase):
         finally:
             rules_path.write_bytes(original_bytes)
 
+    def test_ilha_allu_open_frame_and_mixed_height_angles(self) -> None:
+        def make_row(codigo: str, desc: str, qtd: float = 1.0) -> RawOpRow:
+            return RawOpRow(
+                local_producao="PORTAS",
+                data_abertura="2026-12-07",
+                data_entrega="14/12/2026",
+                codigo=codigo,
+                descricao=desc,
+                quantidade=qtd,
+                op="220001",
+                observacao="",
+                pedido="320001",
+                item_pedido="1",
+                ambiente="COZINHA",
+                valor_insumos=None,
+                valor_mp=None,
+            )
+
+        desc_ilha = (
+            "ILHA ALLU - PRODUZIR TRES ESCADAS - LARGURA 500 - ALTURA 1951 - "
+            "DIVISORIA 1 - 425.5MM - DIVISORIA 2 - 1442.5MM - "
+            "ACABAMENTO LACA METALIZADA FOSCA STEEL - METALIZADA FOSCA"
+        )
+        ex = parse_description(make_row("2ILHA1234561", desc_ilha))
+        self.assertEqual(ex.categoria, "LINHA ALLU")
+        self.assertEqual(ex.subcategoria, "ILHA ALLU")
+        self.assertEqual(ex.modelo, "ALLU")
+        self.assertEqual(ex.qtd_estruturas, 3)
+        self.assertEqual(ex.largura_mm, 500.0)
+        self.assertEqual(ex.altura_mm, 1951.0)
+        self.assertEqual(ex.qtd_divisorias, 2)
+        self.assertEqual(ex.divisorias_mm, [425.5, 1442.5])
+        self.assertEqual(
+            ex.acabamento_perfil, "LACA METALIZADA FOSCA STEEL - METALIZADA FOSCA"
+        )
+        self.assertEqual(ex.warnings, [])
+
+        bars = compute_item_cuts(ex, self.rules)
+        self.assertEqual(sum(b.qtd_barras for b in bars), 15)
+        by_fn = {b.funcao_barra: b for b in bars}
+
+        allu_rule = self.rules["ALLU"]
+        mont = by_fn["Montante Vertical ALLU (Ilha)"]
+        self.assertEqual(mont.qtd_barras, 6)
+        self.assertEqual(mont.medida_nominal_mm, 1951.0)
+        self.assertEqual(
+            mont.medida_corte_mm, round(1951.0 - allu_rule.desconto_vertical_mm, 3)
+        )
+        self.assertEqual(mont.angulo_esq, 45)
+        self.assertEqual(mont.angulo_dir, 90)
+        self.assertEqual(mont.angulos_corte, "45° / 90°")
+
+        trav = by_fn["Travessa Quadro ALLU (Ilha)"]
+        self.assertEqual(trav.qtd_barras, 3)
+        self.assertEqual(trav.medida_nominal_mm, 500.0)
+        self.assertEqual(
+            trav.medida_corte_mm, round(500.0 - allu_rule.desconto_horizontal_mm, 3)
+        )
+        self.assertEqual(trav.angulo_esq, 45)
+        self.assertEqual(trav.angulo_dir, 45)
+        self.assertEqual(trav.angulos_corte, "45° / 45°")
+
+        div = by_fn["Divisória Interna ALLU"]
+        self.assertEqual(div.qtd_barras, 6)
+        self.assertEqual(div.medida_nominal_mm, 500.0)
+        self.assertEqual(
+            div.medida_corte_mm, round(500.0 - allu_rule.desconto_divisoria_mm, 3)
+        )
+        self.assertEqual(div.angulo_esq, 90)
+        self.assertEqual(div.angulo_dir, 90)
+        self.assertEqual(div.angulos_corte, "90° / 90°")
+
+        self.assertEqual(compute_item_glasses(ex, self.rules), [])
+
+        # Independência do ângulo padrão da regra ALLU
+        custom_rules = dict(self.rules)
+        custom_rules["ALLU"] = CuttingRule(
+            **{
+                **allu_rule.to_dict(),
+                "tipo_corte": "90° (Explícito)",
+                "angulo_corte_quadro": 90,
+            }
+        )
+        ilha_custom = {b.funcao_barra: b for b in compute_item_cuts(ex, custom_rules)}
+        self.assertEqual(
+            ilha_custom["Montante Vertical ALLU (Ilha)"].angulos_corte, "45° / 90°"
+        )
+        self.assertEqual(
+            ilha_custom["Travessa Quadro ALLU (Ilha)"].angulos_corte, "45° / 45°"
+        )
+
+        ex_escada = parse_description(
+            make_row(
+                "2ESCA1",
+                "ESCADA ALLU - PRODUZIR UMA ESCADA - LARGURA 400 - ALTURA 1500 - ACABAMENTO LACA PADRAO PRETA - FOSCA",
+            )
+        )
+        escada_custom = {
+            b.funcao_barra: b for b in compute_item_cuts(ex_escada, custom_rules)
+        }
+        self.assertEqual(escada_custom["Travessa Quadro ALLU (Sup/Inf)"].qtd_barras, 2)
+        self.assertEqual(
+            escada_custom["Travessa Quadro ALLU (Sup/Inf)"].angulos_corte, "90° / 90°"
+        )
+        self.assertEqual(
+            escada_custom["Montante Vertical ALLU"].angulos_corte, "90° / 90°"
+        )
+
+        # Integração ponta a ponta com plano de corte e otimização 6m
+        detailed_bars, _ = build_cutting_plan([ex], self.rules)
+        opt = build_bar_optimization(
+            detailed_bars, OptimizationConfig(comprimento_barra_mm=6000.0), self.rules
+        )
+        for scen_id in ("material", "tempo_execucao"):
+            scen = opt["cenarios"][scen_id]
+            self.assertEqual(scen["resumo"]["total_pecas_entrada"], 15)
+            self.assertEqual(scen["resumo"]["total_pecas_alocadas"], 15)
+            piece_angs = {
+                p["angulos_corte"]
+                for b in scen["barras_flat"]
+                for p in b["pecas"]
+            }
+            self.assertTrue(
+                bool(piece_angs & {"45° / 90°", "90° / 45°"}),
+                f"Ângulo misto ausente em {scen_id}: {piece_angs}",
+            )
+            self.assertIn("45° / 45°", piece_angs)
+            self.assertIn("90° / 90°", piece_angs)
+
 
 if __name__ == "__main__":
     unittest.main()

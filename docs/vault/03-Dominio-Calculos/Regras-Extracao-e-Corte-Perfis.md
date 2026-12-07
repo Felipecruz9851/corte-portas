@@ -1,7 +1,7 @@
 ---
 modulo: "description_parser.py + cutting_engine.py"
 tipo: "dominio"
-data_atualizacao: 2026-12-02
+data_atualizacao: 2026-12-07
 tags: [regras-negocio, calculo, parametros, portas]
 ---
 
@@ -15,7 +15,7 @@ tags: [regras-negocio, calculo, parametros, portas]
   - `RawOpRow` (`codigo`, `descricao`, `quantidade`, `op`, `pedido`, `data_entrega`, `ambiente`) extraído por `./backend/app/html_parser.py`.
   - `regras_corte.json`: `codigo_perfil_lateral`, `codigo_perfil_puxador`, `desconto_vertical_mm`, `desconto_horizontal_mm`, `desconto_divisoria_mm`, `largura_perfil_quadro_mm`, `largura_perfil_puxador_mm`, `desconto_adjacente_puxador_mm`, `desconto_vidro_lateral_mm`, `desconto_vidro_puxador_mm`, `puxador_adicional_quadro_fechado`, `comprimento_fixo_puxador_mm` e `tipo_corte` por modelo.
 - **Condicionais Críticas:**
-  - **ALLU (`ESCADA`, `NICHO`, `LATERAL`, `PE`, `ILHA`):** Um quadro externo fechado (`2` verticais na altura + `2` horizontais na largura, ou `1` horizontal se `ALLU EM U`) somado às divisórias internas na largura (`qtd_divisorias`), multiplicado por `quantidade * qtd_estruturas`.
+  - **ALLU (`ESCADA`, `NICHO`, `LATERAL`, `PE`, `ILHA`):** Um quadro externo fechado (`2` verticais na altura + `2` horizontais na largura, ou `1` horizontal se `ALLU EM U`) somado às divisórias internas na largura (`qtd_divisorias`), multiplicado por `quantidade * qtd_estruturas`. No subtipo **`ILHA ALLU`**, o quadro **não fecha**: cada escada gera `2` alturas com uma ponta em 45° e outra ponta reta em 90° (`45° / 90°`) + `1` lateral/travessa em `45° / 45°` + divisórias internas em `90° / 90°`.
   - **`CLEAR_S_PUXADOR` vs `S/PUXADOR`:** `CLEAR_S_PUXADOR`, `CLEAR ... MULTIFUNZIONE` e `FRENTE DUO` identificam o modelo `CLEAR S` com puxador; ausência de puxador ocorre apenas com `S/PUXADOR`, `SEM PUXADOR`, `SEM PUXADRO`, `_SEM PUX` ou `SEM USINAGEM`.
   - **Portas e Frentes:** Separa barras com perfil puxador (`SUPERIOR`, `HORIZONTAL`, `LATERAL (DIREITA/ESQUERDA)` ou `DUPLO`) das demais barras do quadro, e adiciona travessas internas quando há `TRAVESSA`/`DIVISAO` ou `VAO`.
   - **Quadro Fechado + Puxador Adicional (`puxador_adicional_quadro_fechado`, padrão no `RISK` e `CLEAR S`):** Emite sempre o quadro fechado de 4 barras (`2x Vertical Quadro` + `2x Horizontal Quadro`, ângulo `angulo_corte_quadro`, `45°/45°`) e soma a(s) barra(s) adicional(is) de puxador (`1x` no ângulo `angulo_corte_puxador` = `90°/90°`, totalizando **5 peças/porta**, ou `2x` = **6 peças** quando duplo; `0` = **4 peças** quando sem puxador), e o vidro utiliza sempre `2x Lateral`.

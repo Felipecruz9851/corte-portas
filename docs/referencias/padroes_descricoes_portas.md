@@ -4,6 +4,7 @@ Catalogação baseada nos 143 arquivos HTML de 2026 (2.337 linhas de item) em `P
 
 ## 1. Linha ALLU (`2ESCAA`, `2LATAL`, `2NICHA`, `2PEALU`, `2ILHA`, `2ESTAL`)
 - **Estrutura:** Quadro fechado nas dimensões `LARGURA x ALTURA` (2 barras verticais + 2 horizontais; ou 1 horizontal quando `ALLU EM U` / `FORMATO DE U`) + travessas internas na largura conforme `DIVISORIA <N> - <POS>MM`.
+- **Exceção `ILHA ALLU`:** Não fecha o quadro; cada escada é composta por 2 alturas (`45° / 90°` — uma ponta 45° e outra ponta reta) + 1 lateral/travessa na largura (`45° / 45°`) + divisórias internas (`90° / 90°`).
 - **Multiplicador:** `PRODUZIR UMA ESCADA` (1), `DUAS ESCADAS` (2), `TRES ESCADAS` (3), `QUATRO ESCADAS` (4).
 - **Barras avulsas:** `BARRA ALLU - ENVIAR SOMENTE A BARRA...`, `ESPECIAL CORTE BARRA ALLU COM FURO...`, `ESPECIAL ENVIAR APENAR A BARRA CORTADA...`, `ESPECIAL LATERAL NICHO ALLU PERFIL LINEAR`.
 

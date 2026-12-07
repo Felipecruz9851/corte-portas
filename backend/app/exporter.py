@@ -234,8 +234,35 @@ def _flatten_tempo_roteiro(
     return rows
 
 
+ROTEIRO_A4_PORTRAIT_WIDTHS: Dict[str, tuple[float, float]] = {
+    "Passo": (9.0, 12.0),
+    "Modelo": (8.0, 11.0),
+    "Cód. Perfil": (11.0, 14.0),
+    "Ângulos": (8.5, 10.0),
+    "Origem na Barra": (13.0, 16.0),
+    "Qtd Cortes": (6.5, 7.5),
+    "Medida (mm)": (9.5, 11.0),
+    "Sobra Antes → Depois (mm)": (12.0, 14.0),
+    "Ação / Cavalete": (13.0, 16.0),
+    "OPs": (9.0, 13.0),
+    "Observação": (16.0, 22.0),
+}
+
+ROTEIRO_WRAP_COLUMNS = {
+    "Passo",
+    "Modelo",
+    "Cód. Perfil",
+    "Ângulos",
+    "Origem na Barra",
+    "Sobra Antes → Depois (mm)",
+    "Ação / Cavalete",
+    "OPs",
+    "Observação",
+}
+
+
 def _style_roteiro_sheet(ws: Any) -> None:
-    """Aplica estilização Lider Design e layout pronto para impressão ao roteiro."""
+    """Aplica estilização Lider Design e layout pronto para impressão A4 Retrato ao roteiro."""
     ws.freeze_panes = "A2"
     if ws.max_row >= 1:
         ws.auto_filter.ref = ws.dimensions
@@ -247,7 +274,7 @@ def _style_roteiro_sheet(ws: Any) -> None:
     header_fill = PatternFill(
         start_color="222222", end_color="222222", fill_type="solid"
     )
-    header_font = Font(color="FFFFFF", bold=True, size=10)
+    header_font = Font(color="FFFFFF", bold=True, size=9)
     zebra_even = PatternFill(
         start_color="FFFFFF", end_color="FFFFFF", fill_type="solid"
     )
@@ -265,7 +292,7 @@ def _style_roteiro_sheet(ws: Any) -> None:
     )
 
     if ws.max_row >= 1:
-        ws.row_dimensions[1].height = 26
+        ws.row_dimensions[1].height = 30
         for cell in ws[1]:
             cell.fill = header_fill
             cell.font = header_font
@@ -275,111 +302,132 @@ def _style_roteiro_sheet(ws: Any) -> None:
             )
 
     col_names = [ws.cell(row=1, column=i).value for i in range(1, ws.max_column + 1)]
-    col_idx_map = {name: idx for idx, name in enumerate(col_names, start=1)}
+    col_widths: Dict[str, float] = {}
+    for col_idx in range(1, ws.max_column + 1):
+        col_name = str(col_names[col_idx - 1] or "")
+        data_max_len = 0
+        for r_idx in range(2, ws.max_row + 1):
+            val = ws.cell(row=r_idx, column=col_idx).value
+            if val is not None:
+                part_max = max(
+                    (len(line) for line in str(val).splitlines()),
+                    default=0,
+                )
+                if part_max > data_max_len:
+                    data_max_len = part_max
+        min_w, max_w = ROTEIRO_A4_PORTRAIT_WIDTHS.get(col_name, (9.0, 16.0))
+        pad = 4.0 if col_name in ("Qtd Cortes", "Medida (mm)") else 2.0
+        width = min(max(data_max_len + pad, min_w), max_w)
+        ws.column_dimensions[get_column_letter(col_idx)].width = width
+        col_widths[col_name] = width
 
     for r_idx in range(2, ws.max_row + 1):
         row_fill = zebra_even if r_idx % 2 == 0 else zebra_odd
         max_lines = 1
         for c_idx in range(1, ws.max_column + 1):
             cell = ws.cell(row=r_idx, column=c_idx)
-            col_name = col_names[c_idx - 1]
+            col_name = str(col_names[c_idx - 1] or "")
             val = cell.value
             val_str = str(val) if val is not None else ""
             cell.border = cell_border
             cell.fill = row_fill
+            wrap = col_name in ROTEIRO_WRAP_COLUMNS
 
             if col_name == "Passo":
-                cell.font = Font(color="1A1A1A", bold=True, size=10)
+                cell.font = Font(color="1A1A1A", bold=True, size=9)
                 cell.alignment = Alignment(
-                    horizontal="left", vertical="center", wrap_text=True
+                    horizontal="left", vertical="center", wrap_text=wrap
                 )
             elif col_name == "Modelo":
-                cell.font = Font(color="222222", bold=True, size=10)
-                cell.alignment = Alignment(horizontal="center", vertical="center")
+                cell.font = Font(color="222222", bold=True, size=9)
+                cell.alignment = Alignment(
+                    horizontal="center", vertical="center", wrap_text=wrap
+                )
             elif col_name == "Cód. Perfil":
-                cell.font = Font(color="8B5A2B", bold=True, size=10)
-                cell.alignment = Alignment(horizontal="center", vertical="center")
+                cell.font = Font(color="8B5A2B", bold=True, size=9)
+                cell.alignment = Alignment(
+                    horizontal="center", vertical="center", wrap_text=wrap
+                )
             elif col_name == "Ângulos":
-                cell.font = Font(color="222222", size=10)
-                cell.alignment = Alignment(horizontal="center", vertical="center")
+                cell.font = Font(color="222222", size=9)
+                cell.alignment = Alignment(
+                    horizontal="center", vertical="center", wrap_text=wrap
+                )
             elif col_name == "Origem na Barra":
                 if val_str.startswith("Sobra"):
                     cell.fill = sobra_fill
-                    cell.font = Font(color="8B5A2B", bold=True, size=10)
+                    cell.font = Font(color="8B5A2B", bold=True, size=9)
                 else:
                     cell.fill = nova_fill
-                    cell.font = Font(color="1A1A1A", bold=True, size=10)
-                cell.alignment = Alignment(horizontal="left", vertical="center")
+                    cell.font = Font(color="1A1A1A", bold=True, size=9)
+                cell.alignment = Alignment(
+                    horizontal="left", vertical="center", wrap_text=wrap
+                )
             elif col_name == "Qtd Cortes":
-                cell.font = Font(color="1A1A1A", bold=True, size=10)
+                cell.font = Font(color="1A1A1A", bold=True, size=9)
                 cell.alignment = Alignment(horizontal="right", vertical="center")
                 cell.number_format = '0"×"'
             elif col_name == "Medida (mm)":
-                cell.font = Font(color="1A1A1A", bold=True, size=10)
+                cell.font = Font(color="1A1A1A", bold=True, size=9)
                 cell.alignment = Alignment(horizontal="right", vertical="center")
                 if isinstance(val, (int, float)) and float(val).is_integer():
                     cell.number_format = '0" mm"'
                 else:
                     cell.number_format = '0.##" mm"'
             elif col_name == "Sobra Antes → Depois (mm)":
-                cell.font = Font(color="444444", size=10)
-                cell.alignment = Alignment(horizontal="right", vertical="center")
+                cell.font = Font(color="444444", size=9)
+                cell.alignment = Alignment(
+                    horizontal="right", vertical="center", wrap_text=wrap
+                )
             elif col_name == "Ação / Cavalete":
                 if "Guardar" in val_str or "Manter" in val_str:
                     cell.fill = sobra_fill
-                    cell.font = Font(color="8B5A2B", size=10)
+                    cell.font = Font(color="8B5A2B", size=9)
                 elif "Fim · Libera" in val_str:
                     cell.fill = libera_fill
-                    cell.font = Font(color="222222", size=10)
+                    cell.font = Font(color="222222", size=9)
                 else:
-                    cell.font = Font(color="555555", size=10)
-                cell.alignment = Alignment(horizontal="left", vertical="center")
-            elif col_name == "OPs":
-                cell.font = Font(color="555555", size=10)
+                    cell.font = Font(color="555555", size=9)
                 cell.alignment = Alignment(
-                    horizontal="left", vertical="center", wrap_text=True
+                    horizontal="left", vertical="center", wrap_text=wrap
+                )
+            elif col_name == "OPs":
+                cell.font = Font(color="555555", size=9)
+                cell.alignment = Alignment(
+                    horizontal="left", vertical="center", wrap_text=wrap
                 )
             elif col_name == "Observação":
-                cell.font = Font(color="444444", size=10)
+                cell.font = Font(color="444444", size=9)
                 cell.alignment = Alignment(
-                    horizontal="left", vertical="center", wrap_text=True
+                    horizontal="left", vertical="center", wrap_text=wrap
                 )
 
-            if col_name in ("Observação", "OPs", "Passo") and val_str:
-                est_width = 36 if col_name == "Observação" else 24
+            if wrap and val_str:
+                eff_chars = max(5, int(col_widths.get(col_name, 12.0)) - 2)
                 lines_est = max(
                     1,
                     sum(
-                        max(1, math.ceil(len(part) / est_width))
+                        max(1, math.ceil(len(part) / eff_chars))
                         for part in val_str.splitlines()
                     ),
                 )
                 max_lines = max(max_lines, lines_est)
 
-        ws.row_dimensions[r_idx].height = max(20, min(72, max_lines * 14 + 8))
+        ws.row_dimensions[r_idx].height = max(18, min(84, max_lines * 12.5 + 6))
 
-    for col_idx, column_cells in enumerate(ws.columns, start=1):
-        col_name = col_names[col_idx - 1] if col_idx - 1 < len(col_names) else ""
-        max_len = max(
-            (len(str(c.value)) if c.value is not None else 0)
-            for c in column_cells
-        )
-        if col_name == "Observação":
-            width = min(max(max_len + 4, 26), 48)
-        elif col_name == "OPs":
-            width = min(max(max_len + 4, 14), 32)
-        elif col_name in ("Qtd Cortes", "Medida (mm)"):
-            width = min(max(max_len + 6, 13), 32)
-        else:
-            width = min(max(max_len + 4, 12), 32)
-        ws.column_dimensions[get_column_letter(col_idx)].width = width
-
-    ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
+    ws.page_setup.orientation = ws.ORIENTATION_PORTRAIT
     ws.page_setup.paperSize = ws.PAPERSIZE_A4
     ws.sheet_properties.pageSetUpPr.fitToPage = True
     ws.page_setup.fitToWidth = 1
     ws.page_setup.fitToHeight = 0
     ws.print_title_rows = "1:1"
+    ws.page_margins.left = 0.25
+    ws.page_margins.right = 0.25
+    ws.page_margins.top = 0.35
+    ws.page_margins.bottom = 0.35
+    ws.page_margins.header = 0.15
+    ws.page_margins.footer = 0.15
+    ws.print_options.horizontalCentered = True
 
 
 def _flatten_scenario_comparison(

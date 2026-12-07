@@ -317,31 +317,56 @@ def compute_item_cuts(
     # 3) Linha ALLU: um quadro nas dimensões + divisórias internas
     if item.categoria == "LINHA ALLU":
         fator = op_qty * item.qtd_estruturas
+        eh_ilha_allu = item.subcategoria == "ILHA ALLU"
+        eh_quadro_aberto = item.eh_formato_u or eh_ilha_allu
+
+        if eh_ilha_allu:
+            vert_funcao = "Montante Vertical ALLU (Ilha)"
+            vert_obs = (
+                f"{item.qtd_estruturas} escada(s) x {op_qty} OP · "
+                "Ilha ALLU (1 ponta 45° / 1 ponta 90°)"
+            )
+            vert_ang_esq, vert_ang_dir = 45, 90
+        else:
+            vert_funcao = "Montante Vertical ALLU"
+            vert_obs = f"{item.qtd_estruturas} escada(s) x {op_qty} OP"
+            vert_ang_esq, vert_ang_dir = aq, aq
+
         add_bar(
-            funcao="Montante Vertical ALLU",
+            funcao=vert_funcao,
             orientacao="VERTICAL",
             eh_puxador=False,
             qtd=2 * fator,
             nominal=altura,
             desconto=rule.desconto_vertical_mm,
-            obs=f"{item.qtd_estruturas} escada(s) x {op_qty} OP",
-            angulo_esq=aq,
-            angulo_dir=aq,
+            obs=vert_obs,
+            angulo_esq=vert_ang_esq,
+            angulo_dir=vert_ang_dir,
         )
-        qtd_horiz_quadro = 1 if item.eh_formato_u else 2
+        qtd_horiz_quadro = 1 if eh_quadro_aberto else 2
+        if eh_ilha_allu:
+            horiz_funcao = "Travessa Quadro ALLU (Ilha)"
+            horiz_obs = "Ilha ALLU: quadro aberto (1 lateral por escada)"
+            horiz_ang = 45
+        elif item.eh_formato_u:
+            horiz_funcao = "Travessa Quadro ALLU (Formato U)"
+            horiz_obs = ""
+            horiz_ang = aq
+        else:
+            horiz_funcao = "Travessa Quadro ALLU (Sup/Inf)"
+            horiz_obs = ""
+            horiz_ang = aq
+
         add_bar(
-            funcao=(
-                "Travessa Quadro ALLU (Formato U)"
-                if item.eh_formato_u
-                else "Travessa Quadro ALLU (Sup/Inf)"
-            ),
+            funcao=horiz_funcao,
             orientacao="HORIZONTAL",
             eh_puxador=False,
             qtd=qtd_horiz_quadro * fator,
             nominal=largura,
             desconto=rule.desconto_horizontal_mm,
-            angulo_esq=aq,
-            angulo_dir=aq,
+            obs=horiz_obs,
+            angulo_esq=horiz_ang,
+            angulo_dir=horiz_ang,
         )
         if item.qtd_divisorias > 0:
             pos_str = ", ".join(f"{d:g}mm" for d in item.divisorias_mm)

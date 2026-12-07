@@ -20,6 +20,8 @@ function PieceDiagramSvg({ item }) {
   const puxColor = "#8B5A2B";
   const divColor = "#A0522D";
   const frameColor = "#222222";
+  const isOpenFrame =
+    item.subcategoria === "ILHA ALLU" || Boolean(item.eh_formato_u);
 
   const handleLines = [];
   if (item.tem_puxador) {
@@ -69,9 +71,41 @@ function PieceDiagramSvg({ item }) {
             width={drawW}
             height={drawH}
             fill="#FFFFFF"
-            stroke={frameColor}
-            strokeWidth="3.5"
+            stroke={isOpenFrame ? "none" : frameColor}
+            strokeWidth={isOpenFrame ? 0 : 3.5}
           />
+          {isOpenFrame && (
+            <>
+              <path
+                d={`M ${padX} ${padY + drawH} L ${padX} ${padY} L ${padX + drawW} ${padY} L ${padX + drawW} ${padY + drawH}`}
+                fill="none"
+                stroke={frameColor}
+                strokeWidth="3.5"
+                strokeLinejoin="miter"
+              />
+              <line
+                x1={padX}
+                y1={padY + drawH}
+                x2={padX + drawW}
+                y2={padY + drawH}
+                stroke="#C8C3BC"
+                strokeWidth="1.5"
+                strokeDasharray="5 4"
+              />
+              <text
+                x={padX + drawW / 2}
+                y={padY + drawH + 18}
+                textAnchor="middle"
+                fontSize="10"
+                fontFamily="JetBrains Mono, monospace"
+                fill="#777777"
+              >
+                {item.subcategoria === "ILHA ALLU"
+                  ? "Quadro aberto · Alturas 45° / 90°"
+                  : "Quadro aberto (U)"}
+              </text>
+            </>
+          )}
 
           {/* Divisórias internas */}
           {dividers.map((d, i) => (
@@ -251,7 +285,7 @@ export default function PieceDetailDialog({
                 {item.codigo} · OP {item.op}
               </h2>
               <p className="text-xs text-lider-slate mt-0.5">
-                {item.categoria} ({item.modelo}) · Pedido {item.pedido} · Entrega{" "}
+                {item.subcategoria || item.categoria} ({item.modelo}) · Pedido {item.pedido} · Entrega{" "}
                 {item.data_entrega}
               </p>
             </div>

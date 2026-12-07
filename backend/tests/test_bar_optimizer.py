@@ -16,6 +16,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 from fastapi.testclient import TestClient
 from openpyxl import load_workbook
+from openpyxl.utils import get_column_letter
 
 from app.bar_optimizer import OptimizationConfig, build_bar_optimization
 from app.cutting_engine import (
@@ -893,6 +894,28 @@ class TestBarOptimizer(unittest.TestCase):
         self.assertEqual(r_risk["Observação"].value, "Obs regra Risk")
         self.assertAlmostEqual(float(r_risk["Medida (mm)"].value), 1200.5, places=2)
         self.assertEqual(r_risk["Medida (mm)"].number_format, '0.##" mm"')
+
+        # 4) Configuração de página A4 Retrato, margens estreitas, larguras compactas e wrap_text
+        for ws in (ws_full, ws_ded):
+            self.assertEqual(ws.page_setup.orientation, ws.ORIENTATION_PORTRAIT)
+            self.assertEqual(str(ws.page_setup.paperSize), str(ws.PAPERSIZE_A4))
+            self.assertTrue(ws.sheet_properties.pageSetUpPr.fitToPage)
+            self.assertEqual(ws.page_setup.fitToWidth, 1)
+            self.assertEqual(ws.page_setup.fitToHeight, 0)
+            self.assertLessEqual(ws.page_margins.left, 0.3)
+            self.assertLessEqual(ws.page_margins.right, 0.3)
+            self.assertTrue(ws.print_options.horizontalCentered)
+
+            col_widths = [
+                ws.column_dimensions[get_column_letter(c)].width
+                for c in range(1, len(expected_headers) + 1)
+            ]
+            self.assertTrue(all(w is not None and w > 0 for w in col_widths))
+            self.assertLessEqual(sum(col_widths), 147.0)
+
+            for wrap_col in ("Observação", "Ação / Cavalete", "Origem na Barra"):
+                c_idx = expected_headers.index(wrap_col) + 1
+                self.assertTrue(ws.cell(row=2, column=c_idx).alignment.wrap_text)
 
 
 if __name__ == "__main__":

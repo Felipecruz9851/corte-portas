@@ -100,14 +100,14 @@ def _extract_categoria_subcategoria(upper: str) -> tuple[str, str]:
             "PERFIL ALLU",
         )
     ):
+        if "ILHA ALLU" in upper:
+            return "LINHA ALLU", "ILHA ALLU"
         if "ESCADA ALLU" in upper:
             return "LINHA ALLU", "ESCADA ALLU"
         if "LATERAL NICHO ALLU" in upper:
             return "LINHA ALLU", "LATERAL NICHO ALLU"
         if "NICHO ALLU" in upper:
             return "LINHA ALLU", "NICHO ALLU"
-        if "ILHA ALLU" in upper:
-            return "LINHA ALLU", "ILHA ALLU"
         if "PE ALLU" in upper:
             return "LINHA ALLU", "PE ALLU"
         if "ALLU EM U" in upper:
