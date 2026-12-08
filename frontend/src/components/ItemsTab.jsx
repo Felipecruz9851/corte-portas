@@ -46,8 +46,10 @@ export default function ItemsTab({ items, onSelectItem }) {
           it.codigo,
           it.pedido,
           it.modelo,
+          it.subtipo_modelo,
           it.categoria,
           it.subcategoria,
+          it.tipo_puxador,
           it.acabamento_perfil,
           it.acabamento_placa,
           it.descricao,
@@ -418,6 +420,14 @@ export default function ItemsTab({ items, onSelectItem }) {
                           {it.qtd_puxadores}x
                         </span>
                         <span className="text-xs">{it.posicao_puxador}</span>
+                        {it.tipo_puxador && (
+                          <span
+                            title="Modelo/tipo de puxador"
+                            className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium border border-lider-border bg-lider-canvas text-lider-charcoal rounded-[2px]"
+                          >
+                            {it.tipo_puxador}
+                          </span>
+                        )}
                         {it.comprimento_puxador_mm > 0 && (
                           <span
                             title="Comprimento fixo de puxador detectado na descrição da OP"

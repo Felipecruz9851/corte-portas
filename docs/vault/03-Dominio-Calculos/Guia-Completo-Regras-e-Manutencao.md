@@ -156,12 +156,12 @@ Opera em **4 ramos mutuamente exclusivos**, retornando `(largura, altura, linear
 Segue estritamente esta cascata de decisão:
 
 1. **Categorias estruturalmente sem puxador** (`LINHA ALLU`, `CRISTALEIRA`, `PRATELEIRA / TAMPO VISOR`) → `tem_puxador=False`, `qtd=0`, `posicao="SEM PUXADOR"`.
-2. **Tokens negativos explícitos** (`S/PUXADOR`, `S/ PUXADOR`, `SEM PUXADOR`, `SEM PUXADRO`, `_SEM PUX`, `SEM PUX`, `SEM USINAGEM`) → `False, 0, "SEM PUXADOR", ""`.
+2. **Tokens negativos explícitos** (`S/PUXADOR`, `S/ PUXADOR`, `SEM PUXADOR`, `SEM PUXADRO`, `_SEM PUX`, `SEM PUX`) → `False, 0, "SEM PUXADOR", ""`. (`SEM USINAGEM` em portas `RISK` mantém o puxador `RISK SEM USINAGEM`.)
    - *Pegadinha crítica:* `CLEAR_S_PUXADOR` usa underscore (`_S_PUXADOR`), portanto **não** dispara o token `S/PUXADOR` e é corretamente interpretado como porta **com puxador**. Já `CLEAR S/PUXADOR` possui barra (`/`) e cai corretamente nesta regra negativa.
-3. **Identificação do texto `tipo_puxador`** (informativo): detecta `PUX. SMART <N>MM`, `PUXADOR SLIM`, `USINADO`, `INCLINADO`, `5307/5317`, `5307/6817`, `GROOVE`, `CLEAR_S`/`CLEAR G`, `RISK`.
+3. **Identificação do texto `tipo_puxador`** (informativo): detecta `PUX. SMART <N>MM`, `PUXADOR SLIM`, `RISK` (`RISK SEM USINAGEM`, `RISK INCLINADO`, `RISK USINADO`, `RISK`), `USINADO`, `INCLINADO`, `5307/5317`, `5307/6817`, `GROOVE`, `CLEAR_S`/`CLEAR G`.
 4. **Dois puxadores (`qtd = 2`):** qualquer um dos tokens de ambos os lados (`DIREITO E ESQUERDO`, `DIREITA E ESQUERDA`, `LATERAL DIREITA E LATERAL ESQUERDA`, `DOS DOIS LADOS`) → `True, 2, "DUPLO (DIREITA E ESQUERDA)"`.
-5. **Posição explícita `SUPERIOR`:** `"PUXADOR SUPERIOR"` ou `"USINADO SUPERIOR"` → `True, 1, "SUPERIOR"`.
-6. **Posição explícita `LATERAL`:** `"PUXADOR LATERAL"`, `"USINADO LATERAL"` ou `"INCLINADO LATERAL"` → `True, 1, "LATERAL (DIREITA)"` / `"LATERAL (ESQUERDA)"` / `"LATERAL"`.
+5. **Posição explícita `SUPERIOR`:** `"PUXADOR SUPERIOR"`, `"USINADO SUPERIOR"`, `"INCLINADO SUPERIOR"` ou `"SEM USINAGEM SUPERIOR"` → `True, 1, "SUPERIOR"`.
+6. **Posição explícita `LATERAL`:** `"PUXADOR LATERAL"`, `"USINADO LATERAL"`, `"INCLINADO LATERAL"` ou `"SEM USINAGEM LATERAL"` → `True, 1, "LATERAL (DIREITA)"` / `"LATERAL (ESQUERDA)"` / `"LATERAL"`.
 7. **`FRENTE BASCULA` e `FRENTE GAVETA`:** se contiver `C/PUXADOR`, `C/ PUXADOR`, `_PUXADOR`, `USINADO`, `CATCH` ou `DJEI` → `True, 1, "HORIZONTAL (BASCULA/GAVETA)"`; caso contrário, sem puxador.
 8. **`PORTA DE BATER`, `PORTA DE CORRER`, `PORTA PASSAGEM / DIVISORIA`:** se contiver `C/PUXADOR`, `C/ PUXADOR`, `_PUXADOR`, `COM PUX`, `PUXADOR SLIM`, **`RISK`**, **`DJEI`**, **`GROOVE`** ou **`CORRER INTEIRA`** → `True, 1, "LATERAL (<lado>)"` ou `"LATERAL"`. Note que nesses quatro modelos o puxador é **implícito** se não houver token negativo no passo 2!
 9. **Fallback:** `False, 0, "SEM PUXADOR", ""`.

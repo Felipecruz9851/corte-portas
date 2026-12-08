@@ -1,19 +1,19 @@
 ---
 modulo: "catalogo-modelos-portas"
 tipo: "dominio"
-data_atualizacao: 2026-12-07
+data_atualizacao: 2026-12-08
 tags: [regras-negocio, catalogo, modelos, portas, particularidades]
 ---
 
 # Catálogo de Modelos, Categorias e Particularidades (`PORTAS`)
 
-**Objetivo:** Servir como referência técnica detalhada de cada um dos **12 modelos** cadastrados em `./backend/app/data/regras_corte.json` e das **8 categorias construtivas** reconhecidas por `./backend/app/description_parser.py`, incluindo critérios de detecção, exemplos reais do ERP, contas passo a passo e armadilhas conhecidas.
+**Objetivo:** Servir como referência técnica detalhada de cada um dos **14 modelos** cadastrados em `./backend/app/data/regras_corte.json` e das **8 categorias construtivas** reconhecidas por `./backend/app/description_parser.py`, incluindo critérios de detecção, exemplos reais do ERP, contas passo a passo e armadilhas conhecidas.
 
 ---
 
-## 1. Matriz Comparativa dos 12 Modelos
+## 1. Matriz Comparativa dos 14 Modelos
 
-Snapshot fiel da configuração vigente em `./backend/app/data/regras_corte.json` (`2026-12-02`):
+Snapshot fiel da configuração vigente em `./backend/app/data/regras_corte.json` (`2026-12-08`):
 
 | Modelo | Tipo Corte | Desc. V / H / Div (mm) | Larg. Quadro / Pux. / Adj. (mm) | Vidro Lat. / Pux. (mm/lado) | Cód. Perfil (Lat / Pux) | Pux. Fixo (mm) | Particularidade Principal |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
@@ -23,7 +23,9 @@ Snapshot fiel da configuração vigente em `./backend/app/data/regras_corte.json
 | **`DJEI`** | `45°` | `0 / 0 / 0` | `53 / 68 / 15` | `2 / 17` | `3PER00RM119` / `3PER00RM171` | `0` | Atende portas (`5307/6817`) e Tampo/Prateleira Visor (`-2/-2 mm` no vidro sem puxador). |
 | **`CLEAR S`** | `45° / 90° (Misto)` | `0 / 0 / 0` | `45 / 0 / 0` | `2 / 2` | `3PER0003895` / `3PERALUMPUX` | **`100`** | Quadro fechado 4 pçs (`45°`) + puxador fixo `100 mm` (`90°`). Atende `CLEAR_S`, `CLEAR MULTIFUNZIONE` e `FRENTE DUO`. |
 | **`CLEAR G`** | `45°` | `0 / 0 / 0` | `45 / 79 / 35` | `2 / 37` | `3PER0003895` / `3PER0003907` | `0` | Perfil assimétrico: `-35 mm` nas barras adjacentes ao puxador (`-70 mm` se duplo) e `-37 mm` no vidro lado puxador. |
-| **`RISK`** | `45° / 90° (Misto)` | `0 / 0 / 60` | `30 / 30 / 60` | `0 / 0` | `RISK` / `RISKpx` | `0` | **Quadro fechado + puxador adicional (`puxador_adicional_quadro_fechado = true`):** 4 peças no quadro (`45°/45°`) + puxador adicional (`90°/90°`) = **5 peças/porta**. |
+| **`SOFT CLOSING`** | `45° / 90° (Misto)` | `0 / 0 / 60` | `30 / 30 / 60` | `0 / 0` | vazio / `RISKpx` | `0` | Modelo de porta de correr (`SOFT CLOSING` / `SOFT CLOSE`, inclusive `CORRER INTEIRA`); quadro fechado (`45°/45°`) + puxador `RISK`/`RISKpx` (`90°/90°`). |
+| **`AVANTE`** | `45° / 90° (Misto)` | `0 / 0 / 60` | `30 / 30 / 60` | `0 / 0` | vazio / `RISKpx` | `0` | Modelo de porta de correr (`SISTEMA AVANTE` sem `GROOVE`); quadro fechado (`45°/45°`) + puxador `RISK`/`RISKpx` (`90°/90°`). |
+| **`RISK`** | `45° / 90° (Misto)` | `0 / 0 / 60` | `30 / 30 / 60` | `0 / 0` | `RISK` / `RISKpx` | `0` | **Porta Bater, Báscula e Gaveta c/ puxador RISK (`puxador_adicional_quadro_fechado = true`):** 4 peças no quadro (`45°/45°`) + puxador adicional (`90°/90°`) = **5 peças/porta**. |
 | **`GROOVE`** | `45°` | `0 / 0 / 0` | `0 / 0 / 0` | `0 / 0` | vazio / vazio | `0` | Espelheira / Sistema Avante. |
 | **`INTEIRA`** | `45°` | `0 / 0 / 0` | `0 / 0 / 0` | `0 / 0` | vazio / vazio | `0` | Detectado por `CORRER INTEIRA`; quando traz `PUX.SMART <N>MM` na descrição, a varredura fecha o quadro (4 pçs) + puxador fixo `N mm` (`90°`). |
 | **`SINGULAR`** | `45°` | `0 / 0 / 0` | `0 / 0 / 0` | `0 / 0` | vazio / vazio | `0` | Detectado por `CORRER SINGULAR`; divisórias geradas por `VAO INFERIOR/CENTRAL/SUPERIOR`. |
@@ -32,7 +34,7 @@ Snapshot fiel da configuração vigente em `./backend/app/data/regras_corte.json
 
 ---
 
-## 2. Fichas Técnicas Individuais dos 12 Modelos
+## 2. Fichas Técnicas Individuais dos 14 Modelos
 
 ### 2.1. `ALLU` (Linha ALLU — Escada, Nicho, Lateral, Pé, Ilha)
 - **Critério de Detecção:** qualquer item classificado por `_extract_categoria_subcategoria()` como `LINHA ALLU` (`ESCADA ALLU`, `LATERAL NICHO ALLU`, `NICHO ALLU`, `ILHA ALLU`, `PE ALLU`, `BARRA ALLU`, `ALLU EM U`, `PERFIL ALLU`). É o 1º modelo testado em `_extract_modelo()`.
@@ -113,44 +115,61 @@ Snapshot fiel da configuração vigente em `./backend/app/data/regras_corte.json
 - **Particularidades e Manutenção:**
   - Lembre-se de que `cutting_engine.py` aplica `desconto_adjacente_puxador_mm` diretamente — manter coerência com `pux - quadro` caso edite o JSON à mão.
 
-### 2.7. `RISK` (`USINADO`, `INCLINADO`, `SEM USINAGEM`, `RISK`)
-- **Critério de Detecção:** `"RISK"` em `upper` (8º teste; subtipo por precedência: `"INCLINADO"` → `"RISK INCLINADO"`, `"SEM USINAGEM"` → `"RISK SEM USINAGEM"`, `"USINADO"` → `"RISK USINADO"`, senão `"RISK"`) **OU** fallback pelo prefixo de código `codigo.upper().startswith("2PTAG")` (14º teste, subtipo `"RISK SEM PUXADOR"`).
+### 2.7. `SOFT CLOSING` (Porta de Correr Soft Closing / SI Ocean 80)
+- **Critério de Detecção:** `"SOFT CLOSING"` ou `"SOFT CLOSE"` em `upper` (precede `RISK` e `CORRER INTEIRA`). Subtipos conforme combinação na descrição: `"SOFT CLOSING · PUXADOR RISK"`, `"SOFT CLOSING · PUXADOR RISK USINADO"`, `"SOFT CLOSING · PUXADOR RISK INCLINADO"`, `"SOFT CLOSING · PUXADOR RISK SEM USINAGEM"`, `"SOFT CLOSING · INTEIRA"`, `"SOFT CLOSING · SINGULAR"` ou `"SOFT CLOSING"`.
+- **Exemplos Reais de Descrição ERP:**
+  - Com puxador RISK (`2PTNP7POYS1N3`): `PORTA SOFT CLOSING SI OCEAN 80_CORRER RISK_EXTERNA_C/ PUXADOR DIREITO E ESQUERDO_LARGURA 1219.333_ALTURA 2640_PERFIL PADRAO QUINOA - FOSCA_PLACA REFLETENTE BRONZE`
+  - Com `CORRER INTEIRA` (`2PTNPSJCPZ161`): `PORTA SOFT CLOSING SI OCEAN 80_CORRER INTEIRA_EXTERNA_DIREITA_LARGURA 1169_ALTURA 2490_PERFIL PADRAO K101 - FOSCA (AVELA)_PLACA REFLETENTE BRONZE`
+- **Comportamento no Corte:**
+  - Herda o comportamento `puxador_adicional_quadro_fechado = true` (`45° / 90°`): quadro fechado de **4 peças** (`45° / 45°`, `codigo_perfil_lateral = ""` para isolar o grupo do quadro) + peça(s) adicional(is) de puxador (`90° / 90°`, `codigo_perfil_puxador = "RISKpx"`, unificando os puxadores na otimização 6 m).
+  - Quando a descrição contém `RISK`, o campo `tipo_puxador` registra `"RISK"`, `"RISK USINADO"`, `"RISK INCLINADO"` ou `"RISK SEM USINAGEM"` (`RISK SEM USINAGEM` **mantém** o puxador RISK; apenas `SEM PUXADOR` / `S/PUXADOR` gera `tem_puxador = False`).
+
+### 2.8. `AVANTE` (Porta de Correr Sistema Avante)
+- **Critério de Detecção:** `"SISTEMA AVANTE"` ou `\bAVANTE\b` em `upper`, avaliado **após** `"GROOVE"` (para manter portas `SISTEMA AVANTE ... CORRER GROOVE` em `GROOVE`) e **antes** de `"RISK"`.
+- **Exemplo Real de Descrição ERP:**
+  - `2PTNPYGVL4UP1`: `PORTA SISTEMA AVANTE_CORRER RISK_C/ PUXADOR DIREITO E ESQUERDO_LARGURA 911_ALTURA 1360_PERFIL PADRAO RAL 9002 - FOSCA (PORCELANA)_PLACA ESPELHO PRATA`
+- **Comportamento no Corte:**
+  - Quadro fechado (`45° / 45°`, `codigo_perfil_lateral = ""`) + puxador adicional `RISKpx` (`90° / 90°`), registrando `tipo_puxador = "RISK"`.
+
+### 2.9. `RISK` (Porta Bater, Báscula e Gaveta com puxador `RISK`)
+- **Critério de Detecção:** `"RISK"` em `upper` para itens sem `SOFT CLOSING`/`SOFT CLOSE`/`AVANTE` (subtipo por precedência: `"INCLINADO"` → `"RISK INCLINADO"`, `"SEM USINAGEM"` → `"RISK SEM USINAGEM"`, `"USINADO"` → `"RISK USINADO"`, senão `"RISK"`) **OU** fallback pelo prefixo de código `codigo.upper().startswith("2PTAG")` (subtipo `"RISK SEM PUXADOR"`).
+- **Conceito de Puxador `RISK`:** nas portas/frentes (`SOFT CLOSING`, `AVANTE`, `PORTA BATER`, `FRENTE GAVETA`, `FRENTE BASCULA`), `RISK` identifica o modelo de puxador (`tipo_puxador` = `"RISK"`, `"RISK USINADO"`, `"RISK INCLINADO"` ou `"RISK SEM USINAGEM"`), compartilhando o código de barra de puxador `RISKpx` na otimização linear de 6 m.
 - **Exemplos Reais de Descrição ERP:**
   - Porta Bater 1 Puxador (`2PTNP412ZDM41`): `PORTA BATER RISK_DIREITA_LARGURA 434_ALTURA 2309_PERFIL PADRAO PRETA - FOSCA_ PLACA INCOLOR LOW IRON_FURACAO PAGINA 172`
-  - Porta Correr Externa 2 Puxadores (`2PTNP7POYS1N3`): `PORTA SOFT CLOSING SI OCEAN 80_CORRER RISK_EXTERNA_C/ PUXADOR DIREITO E ESQUERDO_LARGURA 1219.333_ALTURA 2640_PERFIL PADRAO QUINOA - FOSCA_PLACA REFLETENTE BRONZE`
-- **Comportamento no Corte (`puxador_adicional_quadro_fechado = true`, `tipo_corte = "45° / 90° (Misto)"`, `angulo_corte_quadro = 45`, `angulo_corte_puxador = 90`, `codigo_perfil_lateral = "RISK"`, `codigo_perfil_puxador = "RISK"`):**
-  - Em portas (`PORTA DE BATER`, `PORTA DE CORRER`, `PORTA PASSAGEM / DIVISORIA`), `"RISK"` aciona puxador **implícito** mesmo sem a palavra `PUXADOR` (ex.: `2PTNP412ZDM41` acima recebe `1x LATERAL (DIREITA)`). Só vira `0` puxadores se houver token negativo (`SEM USINAGEM`, `S/PUXADOR`, `SEM PUXADOR`, etc.).
-  - **Quadro fechado + puxador adicional:** todos os itens `RISK` (Bater, Correr, Báscula, Gaveta) emitem sempre o quadro fechado de **4 peças** em `45° / 45°` (`2x Vertical Quadro` na altura + `2x Horizontal Quadro` na largura), somado às peças adicionais de puxador em `90° / 90°` com mesmo código `RISK` (otimizando junto nas mesmas barras de 6 m):
-    - `0` puxadores (`SEM PUXADOR` / `SEM USINAGEM`): **4 peças** (`2x Vertical Quadro` + `2x Horizontal Quadro`).
+  - Porta Bater Risk Usinado (`2PTAGON7MBS91`): `PORTA BATER RISK USINADO LATERAL - ESQUERDA - LARGURA 396 - ALTURA 1206 - PERFIL LACA FOSCA DAKAR - FOSCA - PLACA TRANSLUCIDO\LISO REFLETENTE BRONZE - FURACAO PAGINA 170`
+- **Comportamento no Corte (`puxador_adicional_quadro_fechado = true`, `tipo_corte = "45° / 90° (Misto)"`, `angulo_corte_quadro = 45`, `angulo_corte_puxador = 90`, `codigo_perfil_lateral = "RISK"`, `codigo_perfil_puxador = "RISKpx"`):**
+  - Em portas (`PORTA DE BATER`, `PORTA DE CORRER`, `PORTA PASSAGEM / DIVISORIA`), `"RISK"` aciona puxador **implícito** mesmo sem a palavra `PUXADOR` (ex.: `2PTNP412ZDM41` acima recebe `1x LATERAL (DIREITA)`, e `PORTA BATER RISK SEM USINAGEM LATERAL - ESQUERDA` recebe `1x LATERAL (ESQUERDA)` com `tipo_puxador = "RISK SEM USINAGEM"`). Em `FRENTE BASCULA` e `FRENTE GAVETA`, `"RISK"` também aciona puxador horizontal, salvo token negativo (`S/PUXADOR`, `SEM PUXADOR`, etc.).
+  - **Quadro fechado + puxador adicional:** todos os itens `RISK` (Bater, Báscula, Gaveta) emitem sempre o quadro fechado de **4 peças** em `45° / 45°` (`2x Vertical Quadro` na altura + `2x Horizontal Quadro` na largura), somado às peças adicionais de puxador em `90° / 90°` (`RISKpx`):
+    - `0` puxadores (`SEM PUXADOR` / `S/PUXADOR`): **4 peças** (`2x Vertical Quadro` + `2x Horizontal Quadro`).
     - `1` puxador: **5 peças** (`4` do quadro + `1x Puxador Vertical (<Lado>)` na altura, ou `1x Puxador Horizontal` na largura em `SUPERIOR` / `HORIZONTAL (BASCULA/GAVETA)`).
     - `2` puxadores (`DUPLO (DIREITA E ESQUERDA)`): **6 peças** (`4` do quadro + `2x Puxador Vertical (Dir/Esq)` na altura).
   - **Vidro / Placa:** como o quadro é fechado nos 4 lados, `compute_item_glasses()` aplica sempre **`2x Lateral`** em Largura e Altura (inclusive com 1 ou 2 puxadores).
-  - Suporta medidas decimais (como `1219.333 mm` em `2PTNP7POYS1N3`), preservadas até a 3ª casa decimal em `cutting_engine.py` e convertidas para micrômetros exatos (`1219333 µm`) em `bar_optimizer.py`.
+  - Suporta medidas decimais (como `1219.333 mm`), preservadas até a 3ª casa decimal em `cutting_engine.py` e convertidas para micrômetros exatos (`1219333 µm`) em `bar_optimizer.py`.
 - **Particularidades e Manutenção:**
-  - Caso entre algum novo código `2PTAG...` no ERP que **não** seja `RISK`, lembre-se da regra de fallback da linha 226 em `description_parser.py` — a nova regra do modelo precisará estar no topo (antes dos fallbacks).
+  - Caso entre algum novo código `2PTAG...` no ERP que **não** seja `RISK`, lembre-se da regra de fallback em `description_parser.py` — a nova regra do modelo precisará estar no topo (antes dos fallbacks).
 
-### 2.8. `GROOVE` (Espelheira / Sistema Avante)
-- **Critério de Detecção:** `"GROOVE"` em `upper` (9º teste). Subtipo `"GROOVE"`.
+### 2.10. `GROOVE` (Espelheira / Sistema Avante)
+- **Critério de Detecção:** `"GROOVE"` em `upper` (avaliado antes de `AVANTE`). Subtipo `"GROOVE"`.
 - **Comportamento no Corte:**
   - Segue o ramo geral de portas + puxador + vidro.
   - Em portas (`PORTA DE BATER`, `PORTA DE CORRER`, `PORTA PASSAGEM / DIVISORIA`), `"GROOVE"` também ativa puxador **implícito** salvo presença de token negativo explícito.
 
-### 2.9. `INTEIRA` (Porta Correr / Cascata / Passagem / Fechamento Inteira)
-- **Critério de Detecção:** `"CORRER INTEIRA"` em `upper` (11º teste). Subtipo `"CORRER INTEIRA"`.
+### 2.11. `INTEIRA` (Porta Passagem / Fechamento Inteira sem Soft Closing)
+- **Critério de Detecção:** `"CORRER INTEIRA"` em `upper` quando **não** há `SOFT CLOSING`/`SOFT CLOSE`. Subtipo `"CORRER INTEIRA"`.
 - **Exemplo Real de Descrição ERP:**
   - `2PTPPN1AJHBT1`: `NOVA PORTA DE PASSAGEM SUSPENSA_COM RODIZIO_CORRER INTEIRA ACABAMENTO DOIS LADOS_DIREITA_LARGURA 849_ALTURA 2138_PERFIL PADROES FOSCA ROSA CHA - FOSCA_PLACA EXTERNA ESPELHO PRATA_PLACA INTERNA GRUPO 3\ 0059 - SEPIA _COM PUX.SMART 1000MM PADRAO S101 - FOSCA (SEPIA E OAK)`
 - **Comportamento no Corte:**
   - `"CORRER INTEIRA"` também está na lista de puxador implícito para portas (`qtd = 1`, `LATERAL (DIREITA)` no exemplo, com `tipo_puxador = "PUX.SMART 1000MM"`).
   - Por ser `NOVA PORTA DE PASSAGEM SUSPENSA`, é classificada em `PORTA PASSAGEM / DIVISORIA` (antes de `PORTA DE CORRER`), embora contenha `CORRER INTEIRA`.
 
-### 2.10. `SINGULAR` (Porta Cascata Correr Singular com Vãos)
-- **Critério de Detecção:** `"CORRER SINGULAR"` em `upper` (10º teste). Subtipo `"CASCATA SINGULAR"`.
+### 2.12. `SINGULAR` (Porta Cascata Correr Singular com Vãos)
+- **Critério de Detecção:** `"CORRER SINGULAR"` em `upper` quando não há `SOFT CLOSING`/`SOFT CLOSE`. Subtipo `"CASCATA SINGULAR"`.
 - **Comportamento no Corte:**
   - Frequentemente acompanha o padrão de vãos `VAO INFERIOR <X>_VAO CENTRAL <Y>_VAO SUPERIOR <Z>` capturado pelo 3º ramo de `_extract_divisorias()`.
   - Com `N` vãos (`>= 2`), gera `N - 1` barras `Travessa Divisória Interna` na `largura` (descontando `desconto_divisoria_mm + div_adj_desc`).
   - **Limitação de vidro:** mesmo possuindo vãos/travessas, `compute_item_glasses()` calcula atualmente **1 única chapa inteira** pelas dimensões externas descontadas.
 
-### 2.11. `MINI KENDO + BAGUETE` (Cristaleira Provence Urda)
+### 2.13. `MINI KENDO + BAGUETE` (Cristaleira Provence Urda)
 - **Critério de Detecção:** `"MINI KENDO"` ou `"PROVENCE URDA"` em `upper` (2º teste). Subtipo `"PROVENCE URDA"`, código textual fallback `"3PERUNO6BG215B"`.
 - **Exemplo Real de Descrição ERP:**
   - `2PTURED0S2FE1`: `CORTE PERFIS + PLACA DE VIDRO FRENTE PROVENCE URDA CRISTALEIRA - PLACA LARGURA 251 X ALTURA 743 MM - PERFIL MINI KENDO +BAGUETE(3PERUNO6BG215B) 02 UNIDADES MEDIDA 244 MM E 02 UNIDADES MEDIDA 743 MM - ACABAMENTO PLACA TRANSLUCIDO\TEXTURIZADO CANELADO`
@@ -163,8 +182,8 @@ Snapshot fiel da configuração vigente em `./backend/app/data/regras_corte.json
   - `compute_item_glasses()`: usa `largura_mm (251.0)` e `altura_mm (743.0)` com `2x Lateral` (`0.0 mm` no padrão).
 - **Particularidades:** observe que neste modelo a medida de corte explícita da horizontal (`244 mm`) já difere da medida nominal da placa (`251 mm`), razão pela qual `desconto_horizontal_mm` e `desconto_vertical_mm` vêm zerados no JSON.
 
-### 2.12. `OUTRO` (Regra Sentinela de Fallback)
-- **Critério de Detecção:** qualquer item que não casou com os 11 modelos anteriores. Emite o warning `"Modelo de perfil não reconhecido automaticamente."`.
+### 2.14. `OUTRO` (Regra Sentinela de Fallback)
+- **Critério de Detecção:** qualquer item que não casou com os 13 modelos anteriores. Emite o warning `"Modelo de perfil não reconhecido automaticamente."`.
 - **Papel no Sistema:** funciona como rede de segurança obrigatória em `cutting_engine.py` (`rules.get(item.modelo) or rules["OUTRO"]`). **Nunca delete `"OUTRO"` de `./backend/app/data/regras_corte.json`.**
 
 ---

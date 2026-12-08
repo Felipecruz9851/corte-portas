@@ -27,6 +27,7 @@ export default function BarsCutTab({ groupedBars = [], detailedBars = [], items 
           r.funcao_barra,
           r.angulos_corte,
           r.tipo_corte,
+          r.observacao_corte,
           r.ops,
         ]
           .join(" ")

@@ -157,7 +157,7 @@ def _extract_categoria_subcategoria(upper: str) -> tuple[str, str]:
     if "PORTA BATER" in upper:
         return "PORTA DE BATER", "PORTA BATER"
 
-    if "CORRER" in upper or "SOFT CLOSING" in upper or "SISTEMA AVANTE" in upper:
+    if "CORRER" in upper or "SOFT CLOSING" in upper or "SOFT CLOSE" in upper or "SISTEMA AVANTE" in upper:
         if "ESPELHEIRA" in upper:
             return "PORTA DE CORRER", "PORTA CORRER ESPELHEIRA"
         return "PORTA DE CORRER", "PORTA CORRER"
@@ -207,6 +207,41 @@ def _extract_modelo(upper: str, categoria: str, codigo: str = "") -> tuple[str, 
     if "CLEAR G" in upper:
         return "CLEAR G", "CLEAR G", codigo_perfil
 
+    if "SOFT CLOSING" in upper or "SOFT CLOSE" in upper:
+        if "RISK" in upper:
+            if "SEM USINAGEM" in upper:
+                sub = "SOFT CLOSING · PUXADOR RISK SEM USINAGEM"
+            elif "INCLINADO" in upper:
+                sub = "SOFT CLOSING · PUXADOR RISK INCLINADO"
+            elif "USINADO" in upper:
+                sub = "SOFT CLOSING · PUXADOR RISK USINADO"
+            else:
+                sub = "SOFT CLOSING · PUXADOR RISK"
+        elif "CORRER INTEIRA" in upper:
+            sub = "SOFT CLOSING · INTEIRA"
+        elif "CORRER SINGULAR" in upper:
+            sub = "SOFT CLOSING · SINGULAR"
+        else:
+            sub = "SOFT CLOSING"
+        return "SOFT CLOSING", sub, codigo_perfil
+
+    if "GROOVE" in upper:
+        return "GROOVE", "GROOVE", codigo_perfil
+
+    if "SISTEMA AVANTE" in upper or re.search(r"\bAVANTE\b", upper):
+        if "RISK" in upper:
+            if "SEM USINAGEM" in upper:
+                sub = "AVANTE · PUXADOR RISK SEM USINAGEM"
+            elif "INCLINADO" in upper:
+                sub = "AVANTE · PUXADOR RISK INCLINADO"
+            elif "USINADO" in upper:
+                sub = "AVANTE · PUXADOR RISK USINADO"
+            else:
+                sub = "AVANTE · PUXADOR RISK"
+        else:
+            sub = "SISTEMA AVANTE"
+        return "AVANTE", sub, codigo_perfil
+
     if "RISK" in upper:
         if "INCLINADO" in upper:
             sub = "RISK INCLINADO"
@@ -217,9 +252,6 @@ def _extract_modelo(upper: str, categoria: str, codigo: str = "") -> tuple[str, 
         else:
             sub = "RISK"
         return "RISK", sub, codigo_perfil
-
-    if "GROOVE" in upper:
-        return "GROOVE", "GROOVE", codigo_perfil
 
     if "CORRER SINGULAR" in upper:
         return "SINGULAR", "CASCATA SINGULAR", codigo_perfil
@@ -422,7 +454,7 @@ def _extract_puxadores(
     if categoria in ("LINHA ALLU", "CRISTALEIRA", "PRATELEIRA / TAMPO VISOR"):
         return False, 0, "SEM PUXADOR", "", None
 
-    # Casos explícitos sem puxador / sem usinagem
+    # Casos explícitos sem puxador
     if any(
         tok in upper
         for tok in (
@@ -432,7 +464,6 @@ def _extract_puxadores(
             "SEM PUXADRO",
             "_SEM PUX",
             "SEM PUX",
-            "SEM USINAGEM",
         )
     ):
         return False, 0, "SEM PUXADOR", "", None
@@ -451,6 +482,15 @@ def _extract_puxadores(
             if comprimento_puxador_mm
             else "PUXADOR SLIM"
         )
+    elif "RISK" in upper:
+        if "SEM USINAGEM" in upper:
+            tipo_puxador = "RISK SEM USINAGEM"
+        elif "INCLINADO" in upper:
+            tipo_puxador = "RISK INCLINADO"
+        elif "USINADO" in upper:
+            tipo_puxador = "RISK USINADO"
+        else:
+            tipo_puxador = "RISK"
     elif "USINADO" in upper:
         tipo_puxador = "USINADO NO PERFIL"
     elif "INCLINADO" in upper:
@@ -463,8 +503,6 @@ def _extract_puxadores(
         tipo_puxador = "PERFIL GROOVE"
     elif "CLEAR_S" in upper or "CLEAR G" in upper or "MULTIFUNZIONE" in upper or "FRENTE DUO" in upper:
         tipo_puxador = "PUXADOR CLEAR"
-    elif "RISK" in upper:
-        tipo_puxador = "USINADO RISK"
 
     if comprimento_puxador_mm and not tipo_puxador:
         tipo_puxador = f"PUXADOR FIXO {comprimento_puxador_mm:g}MM"
@@ -482,13 +520,23 @@ def _extract_puxadores(
         return True, 2, "DUPLO (DIREITA E ESQUERDA)", tipo_puxador or "DUPLO", comprimento_puxador_mm
 
     # Posição explícita: SUPERIOR
-    if "PUXADOR SUPERIOR" in upper or "USINADO SUPERIOR" in upper:
+    if (
+        "PUXADOR SUPERIOR" in upper
+        or "USINADO SUPERIOR" in upper
+        or "INCLINADO SUPERIOR" in upper
+        or "SEM USINAGEM SUPERIOR" in upper
+    ):
         if categoria == "FRENTE GAVETA":
             return True, 1, "SUPERIOR", tipo_puxador, comprimento_puxador_mm
         return True, 1, "SUPERIOR", tipo_puxador, comprimento_puxador_mm
 
     # Posição explícita: LATERAL
-    if "PUXADOR LATERAL" in upper or "USINADO LATERAL" in upper or "INCLINADO LATERAL" in upper:
+    if (
+        "PUXADOR LATERAL" in upper
+        or "USINADO LATERAL" in upper
+        or "INCLINADO LATERAL" in upper
+        or "SEM USINAGEM LATERAL" in upper
+    ):
         pos = f"LATERAL ({lado})" if lado in ("DIREITA", "ESQUERDA") else "LATERAL"
         return True, 1, pos, tipo_puxador, comprimento_puxador_mm
 
@@ -501,6 +549,7 @@ def _extract_puxadores(
             or "_PUXADOR" in upper
             or "PUXADOR FIXO" in upper
             or "USINADO" in upper
+            or "RISK" in upper
             or "CATCH" in upper
             or "DJEI" in upper
             or "FRENTE DUO" in upper

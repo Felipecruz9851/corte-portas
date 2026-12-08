@@ -1,7 +1,7 @@
 ---
 modulo: "description_parser.py + cutting_engine.py"
 tipo: "dominio"
-data_atualizacao: 2026-12-07
+data_atualizacao: 2026-12-08
 tags: [regras-negocio, calculo, parametros, portas]
 ---
 
@@ -16,9 +16,10 @@ tags: [regras-negocio, calculo, parametros, portas]
   - `regras_corte.json`: `codigo_perfil_lateral`, `codigo_perfil_puxador`, `desconto_vertical_mm`, `desconto_horizontal_mm`, `desconto_divisoria_mm`, `largura_perfil_quadro_mm`, `largura_perfil_puxador_mm`, `desconto_adjacente_puxador_mm`, `desconto_vidro_lateral_mm`, `desconto_vidro_puxador_mm`, `puxador_adicional_quadro_fechado`, `comprimento_fixo_puxador_mm` e `tipo_corte` por modelo.
 - **Condicionais Críticas:**
   - **ALLU (`ESCADA`, `NICHO`, `LATERAL`, `PE`, `ILHA`):** Um quadro externo fechado (`2` verticais na altura + `2` horizontais na largura, ou `1` horizontal se `ALLU EM U`) somado às divisórias internas na largura (`qtd_divisorias`), multiplicado por `quantidade * qtd_estruturas`. No subtipo **`ILHA ALLU`**, o quadro **não fecha**: cada escada gera `2` alturas com uma ponta em 45° e outra ponta reta em 90° (`45° / 90°`) + `1` lateral/travessa em `45° / 45°` + divisórias internas em `90° / 90°`.
-  - **`CLEAR_S_PUXADOR` vs `S/PUXADOR`:** `CLEAR_S_PUXADOR`, `CLEAR ... MULTIFUNZIONE` e `FRENTE DUO` identificam o modelo `CLEAR S` com puxador; ausência de puxador ocorre apenas com `S/PUXADOR`, `SEM PUXADOR`, `SEM PUXADRO`, `_SEM PUX` ou `SEM USINAGEM`.
+  - **`CLEAR_S_PUXADOR` vs `S/PUXADOR`:** `CLEAR_S_PUXADOR`, `CLEAR ... MULTIFUNZIONE` e `FRENTE DUO` identificam o modelo `CLEAR S` com puxador; ausência de puxador ocorre apenas com `S/PUXADOR`, `SEM PUXADOR`, `SEM PUXADRO`, `_SEM PUX` ou `SEM PUX`. Já `RISK SEM USINAGEM` mantém o puxador `RISK` (sem usinagem adicional).
   - **Portas e Frentes:** Separa barras com perfil puxador (`SUPERIOR`, `HORIZONTAL`, `LATERAL (DIREITA/ESQUERDA)` ou `DUPLO`) das demais barras do quadro, e adiciona travessas internas quando há `TRAVESSA`/`DIVISAO` ou `VAO`.
-  - **Quadro Fechado + Puxador Adicional (`puxador_adicional_quadro_fechado`, padrão no `RISK` e `CLEAR S`):** Emite sempre o quadro fechado de 4 barras (`2x Vertical Quadro` + `2x Horizontal Quadro`, ângulo `angulo_corte_quadro`, `45°/45°`) e soma a(s) barra(s) adicional(is) de puxador (`1x` no ângulo `angulo_corte_puxador` = `90°/90°`, totalizando **5 peças/porta**, ou `2x` = **6 peças** quando duplo; `0` = **4 peças** quando sem puxador), e o vidro utiliza sempre `2x Lateral`.
+  - **Concepção Modelos de Porta vs Puxador `RISK`:** `SOFT CLOSING` (`SOFT CLOSING` / `SOFT CLOSE`, inclusive `CORRER INTEIRA`) e `AVANTE` (`SISTEMA AVANTE` sem `GROOVE`) são classificados como **modelos de porta** dedicados com `codigo_perfil_lateral = ""` (para não misturar quadros laterais com portas de bater `RISK`), enquanto `RISK` passa a ser registrado como **modelo de puxador** (`tipo_puxador`: `"RISK"`, `"RISK USINADO"`, `"RISK INCLINADO"` ou `"RISK SEM USINAGEM"`), mantendo `codigo_perfil_puxador = "RISKpx"` unificado na otimização 6 m. Itens sem `SOFT CLOSING`/`AVANTE` (`PORTA BATER RISK`, `FRENTE GAVETA/BASCULA RISK USINADO`) permanecem no modelo `RISK`.
+  - **Quadro Fechado + Puxador Adicional (`puxador_adicional_quadro_fechado`, padrão em `SOFT CLOSING`, `AVANTE`, `RISK` e `CLEAR S`):** Emite sempre o quadro fechado de 4 barras (`2x Vertical Quadro` + `2x Horizontal Quadro`, ângulo `angulo_corte_quadro`, `45°/45°`) e soma a(s) barra(s) adicional(is) de puxador (`1x` no ângulo `angulo_corte_puxador` = `90°/90°`, totalizando **5 peças/porta**, ou `2x` = **6 peças** quando duplo; `0` = **4 peças** quando sem puxador), e o vidro utiliza sempre `2x Lateral`.
   - **Puxador Fixo (Varredura na Descrição + Opção por Modelo):**
     - Em `./backend/app/description_parser.py`, `_extract_comprimento_puxador_mm()` varre a descrição procurando comprimento fixo explícito junto ao token de puxador (`PUX.SMART 1000MM`, `PUXADOR FIXO 100MM`, `PUXADOR SLIM 300MM`, `PUXADOR DE 200MM`, etc.), populando `ExtractedItem.comprimento_puxador_mm`.
     - Em `./backend/app/cutting_engine.py`, a medida detectada na descrição prevalece sobre `rule.comprimento_fixo_puxador_mm` (ex.: `100.0 mm` configurado em `CLEAR S`). Sempre que um comprimento fixo `> 0` estiver ativo para item com puxador, o motor fecha automaticamente o quadro com 4 peças (`aq / aq`), emite a(s) barra(s) `Puxador Fixo ...` com o comprimento fixo (desconto `0.0`, ângulo `90° / 90°` quando oriundo da descrição ou `ap / ap` da regra) e calcula o vidro como `2x Lateral`.
@@ -38,7 +39,7 @@ tags: [regras-negocio, calculo, parametros, portas]
 ## Documentação Aprofundada
 
 - [[03-Dominio-Calculos/Guia-Completo-Regras-e-Manutencao]] — Funcionamento completo das 5 camadas, invariantes, playbooks para inserir/alterar modelos e parâmetros, protocolos de teste e roadmap arquitetural.
-- [[03-Dominio-Calculos/Catalogo-Modelos-e-Particularidades]] — Fichas técnicas dos 12 modelos e 8 categorias com exemplos reais do ERP e cálculos passo a passo.
+- [[03-Dominio-Calculos/Catalogo-Modelos-e-Particularidades]] — Fichas técnicas dos 14 modelos e 8 categorias com exemplos reais do ERP e cálculos passo a passo.
 - [[03-Dominio-Calculos/Otimizacao-Barras-6m]] — Regras de agrupamento por código de perfil e otimização linear nos 2 cenários (`material` e `tempo_execucao`).
 
 ## Dependências

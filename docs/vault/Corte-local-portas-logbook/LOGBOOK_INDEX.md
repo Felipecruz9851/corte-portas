@@ -9,4 +9,4 @@
 | 2026-11-25 | Alinhamento 1:1 do Roteiro de Corte Otimizado (Excel, CSV e Frontend) e ajuste do modelo RISK (quadro fechado 45° + puxador 90° = 5 pçs/porta) | CONCLUIDO | [[2026-11-25]] |
 | 2026-12-02 | Consolidação das regras de corte da planilha Excel + varredura e opção por puxador fixo (`comprimento_fixo_puxador_mm`) | CONCLUIDO | [[2026-12-02]] |
 | 2026-12-07 | Regra construtiva da `ILHA ALLU` (quadro aberto `45° / 90°`) e roteiro XLSX ajustado para A4 Retrato | CONCLUIDO | [[2026-12-07]] |
-| 2026-12-08 | Reestruturação visual em menus laterais fixos (Lider Design), nomenclaturas sem jargões, remoção de PHPSESSID e padrões 3 mm / 5 cavaletes | CONCLUIDO | [[2026-12-08]] |
+| 2026-12-08 | Reestruturação visual em menus laterais fixos (Lider Design), nomenclaturas sem jargões, remoção de PHPSESSID, padrões 3 mm / 5 cavaletes, separação de modelos `SOFT CLOSING`/`AVANTE` e `RISK` como puxador | CONCLUIDO | [[2026-12-08]] |

@@ -178,6 +178,7 @@ function PieceDiagramSvg({ item }) {
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="w-3 h-1.5 bg-lider-wood inline-block" /> Perfil Puxador
+          {item.tipo_puxador ? ` (${item.tipo_puxador})` : ""}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="w-3 h-0.5 bg-lider-terracotta inline-block" /> Divisória Interna

@@ -88,7 +88,11 @@ class TestExtractionAndCutting(unittest.TestCase):
         # 2PTNP1FSU59P1 (EXTERNA c/ 2 puxadores) vs 2PTNP1FSU59P3 (INTERNA c/ 1 puxador)
         correr_ext = by_code_06["2PTNP1FSU59P1"]
         self.assertEqual(correr_ext.categoria, "PORTA DE CORRER")
-        self.assertEqual(correr_ext.modelo, "RISK")
+        if "SOFT CLOSING" in correr_ext.descricao.upper():
+            self.assertEqual(correr_ext.modelo, "SOFT CLOSING")
+            self.assertEqual(correr_ext.tipo_puxador, "RISK")
+        else:
+            self.assertEqual(correr_ext.modelo, "RISK")
         self.assertEqual(correr_ext.posicao_folha, "EXTERNA")
         self.assertEqual(correr_ext.qtd_puxadores, 2)
         self.assertEqual(correr_ext.posicao_puxador, "DUPLO (DIREITA E ESQUERDA)")
@@ -275,16 +279,17 @@ class TestExtractionAndCutting(unittest.TestCase):
 
     def test_glass_cutting_discounts_by_handle_position(self) -> None:
         custom_rules = dict(self.rules)
-        custom_rules["RISK"] = CuttingRule(
-            modelo="RISK",
-            descricao="Risk teste vidro",
-            tipo_corte="45°",
-            desconto_vertical_mm=0.0,
-            desconto_horizontal_mm=0.0,
-            desconto_divisoria_mm=0.0,
-            desconto_vidro_lateral_mm=10.0,
-            desconto_vidro_puxador_mm=25.0,
-        )
+        for mod_key in ("RISK", "SOFT CLOSING"):
+            custom_rules[mod_key] = CuttingRule(
+                modelo=mod_key,
+                descricao=f"{mod_key} teste vidro",
+                tipo_corte="45°",
+                desconto_vertical_mm=0.0,
+                desconto_horizontal_mm=0.0,
+                desconto_divisoria_mm=0.0,
+                desconto_vidro_lateral_mm=10.0,
+                desconto_vidro_puxador_mm=25.0,
+            )
 
         def make_row(codigo: str, desc: str) -> RawOpRow:
             return RawOpRow(
@@ -645,10 +650,9 @@ class TestExtractionAndCutting(unittest.TestCase):
                 valor_mp=None,
             )
 
-        # 2) RISK sem puxador (SEM PUXADOR e SEM USINAGEM): 4 peças (45°/45°) e vidro 2x Lateral
+        # 2) RISK sem puxador (SEM PUXADOR): 4 peças (45°/45°) e vidro 2x Lateral
         for desc_sem in (
             "PORTA BATER RISK_SEM PUXADOR_ESQUERDA_LARGURA 581_ALTURA 2409_PERFIL GRAFITE _ PLACA REFLETENTE GRIGIO_FURACAO PAGINA 172",
-            "PORTA SOFT CLOSING SI OCEAN 80_CORRER RISK SEM USINAGEM_EXTERNA_ESQUERDA_LARGURA 896_ALTURA 2400_PERFIL PADRAO CONCRETO- FOSCA_PLACA GRUPO 3\\ 0074 - CONCRETO",
         ):
             ex_sem = parse_description(make_row("2PTNP0", desc_sem))
             bars_sem = compute_item_cuts(ex_sem, self.rules)
@@ -693,21 +697,22 @@ class TestExtractionAndCutting(unittest.TestCase):
         bars_lat_q2 = compute_item_cuts(ex_lat_q2, self.rules)
         self.assertEqual(sum(b.qtd_barras for b in bars_lat_q2), 10)
 
-        # Vidro RISK usa sempre 2x Lateral mesmo com desconto_vidro_puxador_mm diferente
+        # Vidro RISK/SOFT CLOSING usa sempre 2x Lateral mesmo com desconto_vidro_puxador_mm diferente
         glass_rules = dict(self.rules)
-        glass_rules["RISK"] = CuttingRule(
-            modelo="RISK",
-            descricao="Risk teste vidro quadro fechado",
-            tipo_corte="45° / 90° (Misto)",
-            desconto_vertical_mm=0.0,
-            desconto_horizontal_mm=0.0,
-            desconto_divisoria_mm=0.0,
-            desconto_vidro_lateral_mm=10.0,
-            desconto_vidro_puxador_mm=25.0,
-            angulo_corte_quadro=45,
-            angulo_corte_puxador=90,
-            puxador_adicional_quadro_fechado=True,
-        )
+        for mod_key in ("RISK", "SOFT CLOSING"):
+            glass_rules[mod_key] = CuttingRule(
+                modelo=mod_key,
+                descricao=f"{mod_key} teste vidro quadro fechado",
+                tipo_corte="45° / 90° (Misto)",
+                desconto_vertical_mm=0.0,
+                desconto_horizontal_mm=0.0,
+                desconto_divisoria_mm=0.0,
+                desconto_vidro_lateral_mm=10.0,
+                desconto_vidro_puxador_mm=25.0,
+                angulo_corte_quadro=45,
+                angulo_corte_puxador=90,
+                puxador_adicional_quadro_fechado=True,
+            )
         g_lat = compute_item_glasses(ex_lat, glass_rules)[0]
         self.assertEqual(g_lat.regra_largura, "2x Lateral")
         self.assertEqual(g_lat.regra_altura, "2x Lateral")
@@ -1134,6 +1139,224 @@ class TestExtractionAndCutting(unittest.TestCase):
             )
             self.assertIn("45° / 45°", piece_angs)
             self.assertIn("90° / 90°", piece_angs)
+
+    def test_soft_closing_avante_door_models_and_risk_handle(self) -> None:
+        def make_row(codigo: str, desc: str, op: str = "230001") -> RawOpRow:
+            return RawOpRow(
+                local_producao="PORTAS",
+                data_abertura="2026-12-08",
+                data_entrega="15/12/2026",
+                codigo=codigo,
+                descricao=desc,
+                quantidade=1.0,
+                op=op,
+                observacao="",
+                pedido="330001",
+                item_pedido="1",
+                ambiente="DORMITORIO",
+                valor_insumos=None,
+                valor_mp=None,
+            )
+
+        # 1) SOFT CLOSING + puxador RISK (1 puxador lateral) -> 5 peças (4 quadro 45°/45° + 1 puxador 90°/90° RISKpx)
+        ex_sc1 = parse_description(
+            make_row(
+                "2PTNP297LIUO1",
+                "PORTA SOFT CLOSING SI OCEAN 80_CORRER RISK_EXTERNA_DIREITA_LARGURA 1027_ALTURA 2270_PERFIL PADRAO RAL 9002 - FOSCA (PORCELANA)_PLACA REFLETENTE BRONZE",
+                op="230001",
+            )
+        )
+        self.assertEqual(ex_sc1.categoria, "PORTA DE CORRER")
+        self.assertEqual(ex_sc1.modelo, "SOFT CLOSING")
+        self.assertEqual(ex_sc1.subtipo_modelo, "SOFT CLOSING · PUXADOR RISK")
+        self.assertTrue(ex_sc1.tem_puxador)
+        self.assertEqual(ex_sc1.qtd_puxadores, 1)
+        self.assertEqual(ex_sc1.tipo_puxador, "RISK")
+        bars_sc1 = compute_item_cuts(ex_sc1, self.rules)
+        self.assertEqual(sum(b.qtd_barras for b in bars_sc1), 5)
+        by_fn_sc1 = {b.funcao_barra: b for b in bars_sc1}
+        self.assertEqual(by_fn_sc1["Vertical Quadro"].angulos_corte, "45° / 45°")
+        self.assertEqual(by_fn_sc1["Vertical Quadro"].codigo_perfil, "")
+        self.assertEqual(by_fn_sc1["Horizontal Quadro"].angulos_corte, "45° / 45°")
+        self.assertEqual(by_fn_sc1["Puxador Vertical (DIREITA)"].angulos_corte, "90° / 90°")
+        self.assertEqual(by_fn_sc1["Puxador Vertical (DIREITA)"].codigo_perfil, "RISKpx")
+        g_sc1 = compute_item_glasses(ex_sc1, self.rules)[0]
+        self.assertEqual((g_sc1.regra_largura, g_sc1.regra_altura), ("2x Lateral", "2x Lateral"))
+
+        # 2) SOFT CLOSING + puxador RISK duplo -> 6 peças (2x puxador RISKpx)
+        ex_sc2 = parse_description(
+            make_row(
+                "2PTNP7POYS1N3",
+                "PORTA SOFT CLOSING SI OCEAN 80_CORRER RISK_EXTERNA_C/ PUXADOR DIREITO E ESQUERDO_LARGURA 1219.333_ALTURA 2640_PERFIL PADRAO QUINOA - FOSCA_PLACA REFLETENTE BRONZE",
+                op="230002",
+            )
+        )
+        self.assertEqual(ex_sc2.modelo, "SOFT CLOSING")
+        self.assertEqual(ex_sc2.tipo_puxador, "RISK")
+        self.assertEqual(ex_sc2.qtd_puxadores, 2)
+        bars_sc2 = compute_item_cuts(ex_sc2, self.rules)
+        self.assertEqual(sum(b.qtd_barras for b in bars_sc2), 6)
+        pux_sc2 = next(b for b in bars_sc2 if b.eh_perfil_puxador)
+        self.assertEqual((pux_sc2.qtd_barras, pux_sc2.codigo_perfil), (2, "RISKpx"))
+
+        # 3) SOFT CLOSING + RISK SEM USINAGEM -> mantém puxador RISK na lateral esquerda (5 peças)
+        ex_sc_sem = parse_description(
+            make_row(
+                "2PTNPEBUYM4V1",
+                "PORTA SOFT CLOSING SI OCEAN 80_CORRER RISK SEM USINAGEM_EXTERNA_ESQUERDA_LARGURA 896_ALTURA 2400_PERFIL PADRAO CONCRETO- FOSCA_PLACA GRUPO 3\\ 0074 - CONCRETO",
+                op="230003",
+            )
+        )
+        self.assertEqual(ex_sc_sem.modelo, "SOFT CLOSING")
+        self.assertEqual(ex_sc_sem.subtipo_modelo, "SOFT CLOSING · PUXADOR RISK SEM USINAGEM")
+        self.assertTrue(ex_sc_sem.tem_puxador)
+        self.assertEqual(ex_sc_sem.qtd_puxadores, 1)
+        self.assertEqual(ex_sc_sem.posicao_puxador, "LATERAL (ESQUERDA)")
+        self.assertEqual(ex_sc_sem.tipo_puxador, "RISK SEM USINAGEM")
+        bars_sc_sem = compute_item_cuts(ex_sc_sem, self.rules)
+        self.assertEqual(sum(b.qtd_barras for b in bars_sc_sem), 5)
+        pux_sc_sem = next(b for b in bars_sc_sem if b.eh_perfil_puxador)
+        self.assertEqual((pux_sc_sem.codigo_perfil, pux_sc_sem.angulos_corte), ("RISKpx", "90° / 90°"))
+
+        # 3b) PORTA BATER RISK SEM USINAGEM LATERAL - ESQUERDA -> puxador RISK na lateral esquerda (5 peças)
+        ex_bater_sem_us = parse_description(
+            make_row(
+                "2PTAG_SEMUS",
+                "PORTA BATER RISK SEM USINAGEM LATERAL - ESQUERDA - LARGURA 596 - ALTURA 1746 - PERFIL LACA FOSCA DAKAR - FOSCA - PLACA TRANSLUCIDO\\LISO REFLETENTE BRONZE - FURACAO PAGINA 171",
+                op="230011",
+            )
+        )
+        self.assertEqual(ex_bater_sem_us.modelo, "RISK")
+        self.assertEqual(ex_bater_sem_us.subtipo_modelo, "RISK SEM USINAGEM")
+        self.assertTrue(ex_bater_sem_us.tem_puxador)
+        self.assertEqual(ex_bater_sem_us.qtd_puxadores, 1)
+        self.assertEqual(ex_bater_sem_us.lado, "ESQUERDA")
+        self.assertEqual(ex_bater_sem_us.posicao_puxador, "LATERAL (ESQUERDA)")
+        self.assertEqual(ex_bater_sem_us.tipo_puxador, "RISK SEM USINAGEM")
+        bars_bater_sem_us = compute_item_cuts(ex_bater_sem_us, self.rules)
+        self.assertEqual(sum(b.qtd_barras for b in bars_bater_sem_us), 5)
+        by_fn_bsu = {b.funcao_barra: b for b in bars_bater_sem_us}
+        self.assertEqual((by_fn_bsu["Vertical Quadro"].qtd_barras, by_fn_bsu["Vertical Quadro"].medida_corte_mm), (2, 1746.0))
+        self.assertEqual((by_fn_bsu["Horizontal Quadro"].qtd_barras, by_fn_bsu["Horizontal Quadro"].medida_corte_mm), (2, 596.0))
+        pux_bsu = by_fn_bsu["Puxador Vertical (ESQUERDA)"]
+        self.assertEqual((pux_bsu.qtd_barras, pux_bsu.medida_corte_mm, pux_bsu.codigo_perfil, pux_bsu.angulos_corte), (1, 1746.0, "RISKpx", "90° / 90°"))
+
+        # 3c) RISK SEM USINAGEM SUPERIOR -> SUPERIOR; RISK SEM PUXADOR -> 0 puxadores (4 peças)
+        ex_bater_sem_us_sup = parse_description(
+            make_row(
+                "2PTAG_SEMUS_SUP",
+                "PORTA BATER RISK SEM USINAGEM SUPERIOR - DIREITA - LARGURA 500 - ALTURA 800 - PERFIL DAKAR - PLACA INCOLOR",
+                op="230012",
+            )
+        )
+        self.assertEqual(ex_bater_sem_us_sup.posicao_puxador, "SUPERIOR")
+        self.assertEqual(ex_bater_sem_us_sup.tipo_puxador, "RISK SEM USINAGEM")
+
+        ex_bater_sem_pux = parse_description(
+            make_row(
+                "2PTNP85AZ3FZ1",
+                "PORTA BATER RISK_SEM PUXADOR_ESQUERDA_LARGURA 581_ALTURA 2409_PERFIL GRAFITE _ PLACA REFLETENTE GRIGIO_FURACAO PAGINA 172",
+                op="230013",
+            )
+        )
+        self.assertFalse(ex_bater_sem_pux.tem_puxador)
+        self.assertEqual(ex_bater_sem_pux.qtd_puxadores, 0)
+        self.assertEqual(sum(b.qtd_barras for b in compute_item_cuts(ex_bater_sem_pux, self.rules)), 4)
+
+        # 4) SOFT CLOSING + CORRER INTEIRA -> modelo SOFT CLOSING; Passagem CORRER INTEIRA -> modelo INTEIRA
+        ex_sc_int = parse_description(
+            make_row(
+                "2PTNPSJCPZ161",
+                "PORTA SOFT CLOSING SI OCEAN 80_CORRER INTEIRA_EXTERNA_DIREITA_LARGURA 1169_ALTURA 2490_PERFIL PADRAO K101 - FOSCA (AVELA)_PLACA REFLETENTE BRONZE",
+                op="230004",
+            )
+        )
+        self.assertEqual(ex_sc_int.modelo, "SOFT CLOSING")
+        self.assertEqual(ex_sc_int.subtipo_modelo, "SOFT CLOSING · INTEIRA")
+        self.assertEqual(ex_sc_int.qtd_puxadores, 1)
+
+        ex_int = parse_description(
+            make_row(
+                "2PTPPN1AJHBT1",
+                "NOVA PORTA DE PASSAGEM SUSPENSA_COM RODIZIO_CORRER INTEIRA ACABAMENTO DOIS LADOS_DIREITA_LARGURA 849_ALTURA 2138_PERFIL PADROES FOSCA ROSA CHA - FOSCA_PLACA EXTERNA ESPELHO PRATA_COM PUX.SMART 1000MM",
+                op="230005",
+            )
+        )
+        self.assertEqual(ex_int.modelo, "INTEIRA")
+
+        # 5) SISTEMA AVANTE + RISK -> modelo AVANTE; SISTEMA AVANTE + GROOVE -> modelo GROOVE
+        ex_av = parse_description(
+            make_row(
+                "2PTNPYGVL4UP1",
+                "PORTA SISTEMA AVANTE_CORRER RISK_C/ PUXADOR DIREITO E ESQUERDO_LARGURA 911_ALTURA 1360_PERFIL PADRAO RAL 9002 - FOSCA_PLACA ESPELHO PRATA",
+                op="230006",
+            )
+        )
+        self.assertEqual(ex_av.modelo, "AVANTE")
+        self.assertEqual(ex_av.subtipo_modelo, "AVANTE · PUXADOR RISK")
+        self.assertEqual(ex_av.tipo_puxador, "RISK")
+        bars_av = compute_item_cuts(ex_av, self.rules)
+        self.assertEqual(sum(b.qtd_barras for b in bars_av), 6)
+        self.assertEqual(next(b for b in bars_av if b.eh_perfil_puxador).codigo_perfil, "RISKpx")
+
+        ex_grv = parse_description(
+            make_row(
+                "2PTGRV1",
+                "PORTA SISTEMA AVANTE_CORRER GROOVE_DIREITA_LARGURA 800_ALTURA 2200_PERFIL PRETA_PLACA ESPELHO PRATA",
+                op="230007",
+            )
+        )
+        self.assertEqual(ex_grv.modelo, "GROOVE")
+
+        # 6) PORTA BATER / GAVETA RISK mantêm modelo RISK e tipo_puxador RISK / RISK USINADO
+        ex_bater = parse_description(
+            make_row(
+                "2PTNP412ZDM41",
+                "PORTA BATER RISK_DIREITA_LARGURA 434_ALTURA 2309_PERFIL PADRAO PRETA - FOSCA_PLACA INCOLOR",
+                op="230008",
+            )
+        )
+        self.assertEqual((ex_bater.modelo, ex_bater.tipo_puxador), ("RISK", "RISK"))
+
+        ex_bater_us = parse_description(
+            make_row(
+                "2PTAGON7MBS91",
+                "PORTA BATER RISK USINADO LATERAL - ESQUERDA - LARGURA 396 - ALTURA 1206 - PERFIL LACA FOSCA DAKAR - PLACA BRONZE",
+                op="230009",
+            )
+        )
+        self.assertEqual((ex_bater_us.modelo, ex_bater_us.tipo_puxador), ("RISK", "RISK USINADO"))
+
+        ex_gav = parse_description(
+            make_row(
+                "2PTAGYX3TFI91",
+                "FRENTE GAVETA RISK USINADO - LARGURA 596 - ALTURA 410 - PERFIL COALA - PLACA PERFURADA",
+                op="230010",
+            )
+        )
+        self.assertEqual((ex_gav.modelo, ex_gav.tipo_puxador), ("RISK", "RISK USINADO"))
+
+        # 7) Otimização 6m: quadros laterais separados e puxadores unificados em RISKpx
+        detailed_mix, _ = build_cutting_plan([ex_sc1, ex_av, ex_bater], self.rules)
+        opt = build_bar_optimization(
+            detailed_mix, OptimizationConfig(comprimento_barra_mm=6000.0), self.rules
+        )
+        scen = opt["cenarios"]["material"]
+        self.assertEqual(
+            scen["resumo"]["total_pecas_alocadas"], scen["resumo"]["total_pecas_entrada"]
+        )
+        group_names = {g["grupo_nome"] for g in scen["grupos"]}
+        self.assertEqual(
+            group_names,
+            {"SOFT CLOSING — Lateral", "AVANTE — Lateral", "RISK", "RISKpx"},
+        )
+        riskpx_grp = next(g for g in scen["grupos"] if g["grupo_nome"] == "RISKpx")
+        self.assertEqual(set(riskpx_grp["modelos"]), {"SOFT CLOSING", "AVANTE", "RISK"})
+
+        # 8) GET /api/rules inclui SOFT CLOSING, AVANTE e RISK
+        rules_api = self.client.get("/api/rules").json()["rules"]
+        for expected_model in ("SOFT CLOSING", "AVANTE", "RISK"):
+            self.assertIn(expected_model, rules_api)
 
 
 if __name__ == "__main__":
