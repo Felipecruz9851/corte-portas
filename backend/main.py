@@ -68,7 +68,10 @@ class ExtractionStore:
         self.meta: Dict[str, Any] = {}
         self.extracted_items: List[ExtractedItem] = []
         self.payload: Optional[Dict[str, Any]] = None
-        self.optimization_config: OptimizationConfig = OptimizationConfig()
+        self.optimization_config: OptimizationConfig = OptimizationConfig(
+            espessura_serra_mm=3.0,
+            limite_sobras_simultaneas=5,
+        )
 
 
 STORE = ExtractionStore()
@@ -126,11 +129,11 @@ class RulesBatchUpdate(BaseModel):
 
 class OptimizeBarsRequest(BaseModel):
     comprimento_barra_mm: float = Field(default=6000.0, gt=0)
-    espessura_serra_mm: float = Field(default=0.0, ge=0)
+    espessura_serra_mm: float = Field(default=3.0, ge=0)
     desponte_mm: float = Field(default=0.0, ge=0)
     separar_por_acabamento: bool = False
     priorizar_mesma_medida: bool = False
-    limite_sobras_simultaneas: Optional[int] = Field(default=None, ge=1)
+    limite_sobras_simultaneas: Optional[int] = Field(default=5, ge=1)
     perda_maxima_mm: Optional[float] = Field(default=None, ge=0)
     detailed_bars: Optional[List[Dict[str, Any]]] = None
 

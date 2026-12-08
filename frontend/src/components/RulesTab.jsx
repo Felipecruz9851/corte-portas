@@ -131,20 +131,25 @@ export default function RulesTab({
     <div className="p-6 lg:p-8 space-y-5">
       {/* Cabeçalho das Regras */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="max-w-3xl space-y-1">
+        <div className="max-w-3xl space-y-2">
           <div className="flex flex-wrap items-center gap-2.5">
             <h3 className="font-display font-normal text-base text-lider-ink">
-              Regras de Corte e Descontos por Modelo (mm)
+              Configuração de Corte por Modelo (mm)
             </h3>
             {isDirty && (
               <span className="inline-flex items-center px-2 py-0.5 text-[11px] font-medium border border-lider-terracotta/50 bg-lider-terracotta/10 text-lider-terracotta rounded-[2px]">
-                Alterações pendentes
+                Alterações não salvas
               </span>
             )}
           </div>
-          <p className="text-xs text-lider-slate leading-relaxed">
-            Perfis e ângulos: configure os ângulos de encontro (Quadro, Puxador e Divisória — gerando peças mistas 45° / 90° nas barras adjacentes quando diferentes), marque se o perfil é simétrico (permite girar 180° para encaixe paralelo //; sem giro corta em \/), marque Quadro + Pux. (5 pç) quando o puxador for uma peça adicional fora do quadro fechado e informe Pux. Fixo (mm) quando o puxador tiver comprimento fixo padrão (ex.: 100 mm no Clear S; medidas explícitas detectadas na descrição da OP, como PUX.SMART 1000MM, também fecham o quadro e prevalecem automaticamente). Cadastre os códigos de perfil para unificar a otimização 6 m. Quando o puxador for mais largo que o quadro (ex.: Clear G = 79 vs 45 mm, adj. 35 mm), desconta a diferença das barras adjacentes. Vidros: informe o desconto por lado sem puxador (Lateral) e com puxador (Puxador).
-          </p>
+          <details className="clean-disclosure text-xs text-lider-slate">
+            <summary className="text-lider-slate hover:text-lider-ink select-none py-0.5">
+              <span>Como preencher estas regras</span>
+            </summary>
+            <p className="pt-2 leading-relaxed text-lider-slate">
+              Defina os ângulos de corte (Quadro, Puxador e Travessa), marque <strong>Girar Lateral / Puxador (//)</strong> se o perfil permitir giro de 180° na serra, marque <strong>Puxador Fora do Quadro</strong> quando o puxador for uma 5ª peça além do quadro fechado e informe <strong>Puxador Fixo (mm)</strong> quando houver tamanho fixo padrão (medidas na descrição da OP, como PUX.SMART 1000MM, prevalecem automaticamente). Perfis com o mesmo código são unidos na barra de 6 m. Em vidros, informe o desconto por lado normal e por lado com puxador.
+            </p>
+          </details>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -152,7 +157,7 @@ export default function RulesTab({
             type="button"
             disabled={isSaving}
             onClick={onResetRules}
-            className="h-10 px-4 bg-transparent hover:bg-lider-canvas border border-lider-border hover:border-lider-charcoal text-lider-charcoal text-xs font-medium rounded-[2px] inline-flex items-center gap-2 transition-colors disabled:opacity-45"
+            className="h-9 px-3.5 bg-transparent hover:bg-lider-canvas border border-lider-border hover:border-lider-charcoal text-lider-charcoal text-xs font-medium rounded-[2px] inline-flex items-center gap-2 transition-colors disabled:opacity-45"
           >
             <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
             Restaurar Padrão
@@ -161,7 +166,7 @@ export default function RulesTab({
             type="button"
             disabled={isSaving}
             onClick={handleSaveClick}
-            className="h-10 px-5 bg-lider-charcoal hover:bg-lider-ink text-white text-xs font-display uppercase tracking-[0.08em] font-medium rounded-[2px] inline-flex items-center gap-2 transition-colors disabled:opacity-45"
+            className="h-9 px-4 bg-lider-charcoal hover:bg-lider-ink text-white text-xs font-display uppercase tracking-[0.08em] font-medium rounded-[2px] inline-flex items-center gap-2 transition-colors disabled:opacity-45"
           >
             {isSaving ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} />
@@ -189,34 +194,34 @@ export default function RulesTab({
               <th>Modelo</th>
               <th>Descrição</th>
               <th>Tipo de Corte</th>
-              <th>Âng. Quadro</th>
-              <th>Âng. Puxador</th>
-              <th>Âng. Divisória</th>
-              <th title="Perfil lateral simétrico permite girar 180° na serra (//); desmarcado corta em \/">
-                Simét. Lat. (//)
+              <th>Ângulo Quadro</th>
+              <th>Ângulo Puxador</th>
+              <th>Ângulo Travessa</th>
+              <th title="Perfil lateral permite girar 180° na serra (//) para economizar chanfro; desmarcado corta sem giro (\/)">
+                Girar Lateral (//)
               </th>
-              <th title="Perfil puxador simétrico permite girar 180° na serra (//); desmarcado corta em \/">
-                Simét. Pux. (//)
+              <th title="Perfil puxador permite girar 180° na serra (//); desmarcado corta sem giro (\/)">
+                Girar Puxador (//)
               </th>
-              <th title="Quadro fechado (4 peças no ângulo do quadro) + puxador adicional (5ª peça; 6 peças se duplo). Vidro usa 2x Lateral.">
-                Quadro + Pux. (5 pç)
+              <th title="Quadro fechado (4 peças) + puxador separado (5ª peça; 6 peças se duplo). Vidro usa desconto de lado normal nos 4 lados.">
+                Puxador Fora do Quadro
               </th>
               <th
                 className="num-header"
-                title="Comprimento fixo padrão do puxador em mm (ex.: 100 mm). Deixe 0 para acompanhar a medida da porta ou usar apenas a varredura da descrição."
+                title="Tamanho fixo padrão do puxador em mm (ex.: 100 mm). Deixe 0 para acompanhar a medida da porta."
               >
-                Pux. Fixo (mm)
+                Puxador Fixo (mm)
               </th>
-              <th>Cód. Perfil Lateral</th>
-              <th>Cód. Perfil Puxador</th>
-              <th className="num-header">Larg. Quadro (mm)</th>
-              <th className="num-header">Larg. Puxador (mm)</th>
-              <th className="num-header">Desc. Adj. Puxador (mm)</th>
-              <th className="num-header">Desc. Fixo Vert. (mm)</th>
-              <th className="num-header">Desc. Fixo Horiz. (mm)</th>
-              <th className="num-header">Desc. Fixo Div. (mm)</th>
-              <th className="num-header">Vidro: Lateral (mm/lado)</th>
-              <th className="num-header">Vidro: Puxador (mm/lado)</th>
+              <th>Código Lateral</th>
+              <th>Código Puxador</th>
+              <th className="num-header">Largura Quadro (mm)</th>
+              <th className="num-header">Largura Puxador (mm)</th>
+              <th className="num-header">Desconto Encaixe Puxador (mm)</th>
+              <th className="num-header">Desconto Vertical (mm)</th>
+              <th className="num-header">Desconto Horizontal (mm)</th>
+              <th className="num-header">Desconto Travessa (mm)</th>
+              <th className="num-header">Vidro: Lado Normal (mm)</th>
+              <th className="num-header">Vidro: Lado Puxador (mm)</th>
               <th>Observação</th>
             </tr>
           </thead>

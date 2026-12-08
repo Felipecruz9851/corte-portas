@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Layers, Ruler, Scissors, SlidersHorizontal, Square } from "lucide-react";
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
@@ -13,11 +13,41 @@ import { downloadExportFile, fetchJson } from "./utils/api";
 import { getTodayIso } from "./utils/formatters";
 
 const TABS = [
-  { id: "tab-itens", panelId: "panel-itens", label: "Construção das Peças", icon: Layers },
-  { id: "tab-corte", panelId: "panel-corte", label: "Plano de Corte de Barras", icon: Ruler },
-  { id: "tab-otimizacao", panelId: "panel-otimizacao", label: "Otimização Barras 6m", icon: Scissors },
-  { id: "tab-vidros", panelId: "panel-vidros", label: "Plano de Corte de Vidros", icon: Square },
-  { id: "tab-regras", panelId: "panel-regras", label: "Regras e Descontos (mm)", icon: SlidersHorizontal },
+  {
+    id: "tab-itens",
+    panelId: "panel-itens",
+    label: "Peças e Medidas",
+    subtitle: "Detalhamento de modelos, medidas, puxadores, travessas e acabamentos",
+    icon: Layers,
+  },
+  {
+    id: "tab-corte",
+    panelId: "panel-corte",
+    label: "Lista de Perfis",
+    subtitle: "Medidas de corte dos perfis de alumínio por serra ou por ordem",
+    icon: Ruler,
+  },
+  {
+    id: "tab-otimizacao",
+    panelId: "panel-otimizacao",
+    label: "Aproveitamento de Barras",
+    subtitle: "Distribuição nas barras de 6 m comparando menor consumo e corte mais rápido",
+    icon: Scissors,
+  },
+  {
+    id: "tab-vidros",
+    panelId: "panel-vidros",
+    label: "Lista de Vidros",
+    subtitle: "Medidas finais de corte para vidros, espelhos e chapas",
+    icon: Square,
+  },
+  {
+    id: "tab-regras",
+    panelId: "panel-regras",
+    label: "Regras por Modelo",
+    subtitle: "Descontos, códigos de perfil, ângulos de corte e puxadores fixos",
+    icon: SlidersHorizontal,
+  },
 ];
 
 function isHtmlFile(file) {
@@ -53,15 +83,15 @@ export default function App() {
   const [isOptimizing, setIsOptimizing] = useState(false);
   const [optimizationConfig, setOptimizationConfig] = useState({
     comprimento_barra_mm: 6000,
-    espessura_serra_mm: 0,
+    espessura_serra_mm: 3,
     desponte_mm: 0,
     separar_por_acabamento: false,
     priorizar_mesma_medida: false,
-    limite_sobras_simultaneas: null,
+    limite_sobras_simultaneas: 5,
   });
   const [exportingKey, setExportingKey] = useState(null);
   const [status, setStatus] = useState({
-    message: "Pronto para consultar o ERP ou carregar um ou mais arquivos HTML de OP.",
+    message: "Pronto para carregar arquivos HTML ou consultar o ERP.",
     kind: "",
   });
 
@@ -70,14 +100,11 @@ export default function App() {
     datasExtra: "",
     codEmpresa: "11",
     local: "PORTAS",
-    authMode: "cookie",
-    phpsessid: "ms1hfp1mhvr4608vaf2j37jlqn",
     usuario: "",
     senha: "",
   });
 
   const [modalState, setModalState] = useState({ item: null, list: [] });
-  const tabRefs = useRef({});
   const panelRefs = useRef({});
 
   const applyPayload = useCallback((nextPayload) => {
@@ -112,7 +139,7 @@ export default function App() {
     };
   }, []);
 
-  // Suporte a find-in-page (beforematch) nos painéis com hidden="until-found"
+  // Suporte a busca nativa (Ctrl+F) revelando painéis ocultos com hidden="until-found"
   useEffect(() => {
     const cleanups = [];
     TABS.forEach((tab) => {
@@ -124,27 +151,6 @@ export default function App() {
     });
     return () => cleanups.forEach((fn) => fn());
   }, []);
-
-  const selectTab = useCallback((tabId, shouldFocus = false) => {
-    setActiveTab(tabId);
-    const el = tabRefs.current[tabId];
-    if (el) {
-      if (shouldFocus) el.focus();
-      el.scrollIntoView({ block: "nearest", inline: "nearest" });
-    }
-  }, []);
-
-  const handleTabKeyDown = (e, idx) => {
-    if (e.key === "ArrowRight") {
-      e.preventDefault();
-      const next = TABS[(idx + 1) % TABS.length];
-      selectTab(next.id, true);
-    } else if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      const prev = TABS[(idx - 1 + TABS.length) % TABS.length];
-      selectTab(prev.id, true);
-    }
-  };
 
   const handleErpSubmit = async (e) => {
     e.preventDefault();
@@ -160,14 +166,9 @@ export default function App() {
       cod_empresa: erpForm.codEmpresa.trim() || "11",
       local: erpForm.local.trim() || "PORTAS",
       item_desc: "S",
+      usuario: erpForm.usuario.trim(),
+      senha: erpForm.senha,
     };
-
-    if (erpForm.authMode === "cookie") {
-      body.phpsessid = erpForm.phpsessid.trim();
-    } else {
-      body.usuario = erpForm.usuario.trim();
-      body.senha = erpForm.senha;
-    }
 
     setIsLoading(true);
     setStatus({ message: `Consultando ERP (${datas.join(", ")})...`, kind: "" });
@@ -179,7 +180,7 @@ export default function App() {
       applyPayload(data);
       setLoadedHtmlFiles([]);
       setStatus({
-        message: `Extração concluída: ${data.kpis.total_linhas_op} linhas e ${data.kpis.total_barras_corte} barras calculadas.`,
+        message: `Lote carregado: ${data.kpis.total_linhas_op} ordens e ${data.kpis.total_barras_corte} cortes de perfil.`,
         kind: "ok",
       });
       setIsMobileSidebarOpen(false);
@@ -263,7 +264,7 @@ export default function App() {
         if (ignoredCount > 0) extraNotes.push(`${ignoredCount} não-HTML ignorado(s)`);
         const suffix = extraNotes.length > 0 ? ` (${extraNotes.join("; ")})` : "";
         setStatus({
-          message: `Os arquivos selecionados já estavam carregados na sessão${suffix}.`,
+          message: `Os arquivos selecionados já estavam carregados${suffix}.`,
           kind: "",
         });
         return;
@@ -287,11 +288,11 @@ export default function App() {
 
       const summaryPrefix =
         nextFiles.length === 1
-          ? `Arquivo ${nextFiles[0].name} processado`
-          : `${nextFiles.length} arquivos HTML processados`;
+          ? `${nextFiles[0].name} carregado`
+          : `${nextFiles.length} arquivos carregados`;
 
       setStatus({
-        message: `${summaryPrefix}: ${data.kpis.total_linhas_op} linhas e ${data.kpis.total_barras_corte} barras${suffix}.`,
+        message: `${summaryPrefix}: ${data.kpis.total_linhas_op} ordens e ${data.kpis.total_barras_corte} cortes${suffix}.`,
         kind: "ok",
       });
       setIsMobileSidebarOpen(false);
@@ -312,7 +313,7 @@ export default function App() {
       setLoadedHtmlFiles([]);
       setPayload(null);
       setStatus({
-        message: "Arquivos HTML removidos. Pronto para nova consulta ou upload.",
+        message: "Lote limpo. Pronto para nova consulta ou envio de arquivos.",
         kind: "",
       });
       setIsLoading(false);
@@ -341,7 +342,7 @@ export default function App() {
       setLoadedHtmlFiles(remaining);
       applyPayload(data);
       setStatus({
-        message: `Arquivo removido. ${remaining.length} arquivo(s) ativo(s): ${data.kpis.total_linhas_op} linhas e ${data.kpis.total_barras_corte} barras.`,
+        message: `Arquivo removido. ${remaining.length} ativo(s): ${data.kpis.total_linhas_op} ordens e ${data.kpis.total_barras_corte} cortes.`,
         kind: "ok",
       });
     } catch (err) {
@@ -353,7 +354,7 @@ export default function App() {
 
   const handleSaveRules = async (updatedRules) => {
     setIsSavingRules(true);
-    setStatus({ message: "Salvando regras e recalculando barras...", kind: "" });
+    setStatus({ message: "Salvando regras e recalculando cortes...", kind: "" });
     try {
       const res = await fetchJson("/api/rules", {
         method: "PUT",
@@ -364,7 +365,7 @@ export default function App() {
         applyPayload(res.recalculated);
       }
       setStatus({
-        message: "Regras salvas e plano de corte recalculado.",
+        message: "Regras salvas e plano de corte atualizado.",
         kind: "ok",
       });
     } catch (err) {
@@ -384,7 +385,7 @@ export default function App() {
         applyPayload(res.recalculated);
       }
       setStatus({
-        message: "Regras restauradas para os padrões configurados.",
+        message: "Regras restauradas para o padrão.",
         kind: "ok",
       });
     } catch (err) {
@@ -396,7 +397,7 @@ export default function App() {
 
   const handleOptimizeBars = async (nextConfig) => {
     setIsOptimizing(true);
-    setStatus({ message: "Otimizando barras de 6 m por grupo de perfil...", kind: "" });
+    setStatus({ message: "Recalculando distribuição das barras...", kind: "" });
     try {
       const result = await fetchJson("/api/optimize/bars", {
         method: "POST",
@@ -408,9 +409,8 @@ export default function App() {
       setPayload((prev) => (prev ? { ...prev, otimizacao_barras: result } : prev));
       const matR = result?.cenarios?.material?.resumo || {};
       const tmpR = result?.cenarios?.tempo_execucao?.resumo || {};
-      const picoCavalete = tmpR.pico_sobras_simultaneas ?? 0;
       setStatus({
-        message: `Otimização concluída: Material ${matR.total_barras ?? 0} barra(s) (${matR.aproveitamento_medio_pct ?? 0}% · ${matR.total_ajustes_corte ?? 0} ajustes) | Tempo ${tmpR.total_barras ?? 0} barra(s) (${tmpR.total_ajustes_corte ?? 0} ajustes · pico ${picoCavalete} sobra(s)).`,
+        message: `Plano atualizado: Menor consumo ${matR.total_barras ?? 0} barra(s) (${matR.aproveitamento_medio_pct ?? 0}%) · Corte mais rápido ${tmpR.total_barras ?? 0} barra(s) (${tmpR.total_ajustes_corte ?? 0} regulagens).`,
         kind: "ok",
       });
     } catch (err) {
@@ -433,15 +433,41 @@ export default function App() {
 
   const items = payload?.items || [];
   const hasData = items.length > 0;
+  const activeTabMeta = useMemo(
+    () => TABS.find((t) => t.id === activeTab) || TABS[0],
+    [activeTab]
+  );
+
+  const tabBadges = useMemo(() => {
+    if (!hasData || !payload?.kpis) return {};
+    const optBars =
+      payload?.otimizacao_barras?.cenarios?.material?.resumo?.total_barras;
+    return {
+      "tab-itens": payload.kpis.total_linhas_op,
+      "tab-corte": payload.kpis.total_barras_corte,
+      "tab-otimizacao": optBars != null ? `${optBars}b` : undefined,
+      "tab-vidros": payload.kpis.total_pecas_vidro,
+    };
+  }, [hasData, payload]);
+
+  const showTopMetrics =
+    hasData &&
+    (activeTab === "tab-itens" ||
+      activeTab === "tab-corte" ||
+      activeTab === "tab-vidros");
 
   return (
     <div className="min-h-screen flex bg-lider-canvas text-lider-ink">
-      {/* Sidebar fixa à esquerda (desktop) / drawer (mobile) */}
+      {/* Barra lateral fixa com rolagem independente e menus organizados */}
       <Sidebar
         isOpen={isMobileSidebarOpen}
         isDesktopCollapsed={isDesktopCollapsed}
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
         onToggleCollapse={() => setIsDesktopCollapsed((c) => !c)}
+        tabs={TABS}
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        tabBadges={tabBadges}
         erpForm={erpForm}
         onChangeErpForm={setErpForm}
         onSubmitErp={handleErpSubmit}
@@ -449,6 +475,9 @@ export default function App() {
         onUploadHtmlFiles={handleUploadHtmlFiles}
         onRemoveHtmlFile={handleRemoveHtmlFile}
         onClearHtmlFiles={handleClearHtmlFiles}
+        hasData={hasData}
+        exportingKey={exportingKey}
+        onExport={handleExport}
         isLoading={isLoading}
         status={status}
         meta={payload?.meta}
@@ -457,6 +486,8 @@ export default function App() {
       {/* Coluna principal */}
       <div className="flex-1 min-w-0 flex flex-col">
         <Header
+          activeTabMeta={activeTabMeta}
+          activeTabId={activeTab}
           isDesktopCollapsed={isDesktopCollapsed}
           onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
           onToggleDesktopSidebar={() => setIsDesktopCollapsed((c) => !c)}
@@ -466,67 +497,23 @@ export default function App() {
           onExport={handleExport}
         />
 
-        <main className="flex-1 px-4 sm:px-6 lg:px-10 py-6 lg:py-10 space-y-8 max-w-[90%] w-full mx-auto">
-          {/* Cartões de métricas */}
-          <MetricsCards kpis={payload?.kpis} meta={payload?.meta} />
+        <main className="flex-1 px-4 sm:px-6 lg:px-10 py-6 lg:py-8 space-y-6 max-w-[1480px] w-full mx-auto">
+          {/* Indicadores gerais apenas nas visões de lista/extração */}
+          {showTopMetrics && (
+            <MetricsCards kpis={payload?.kpis} meta={payload?.meta} />
+          )}
 
-          {/* Painel de Resultados e Configurações em Abas */}
+          {/* Conteúdo principal da tela ativa */}
           <section
-            aria-label="Resultados e configurações"
+            aria-label={activeTabMeta?.label || "Conteúdo principal"}
             className="bg-lider-surface border border-lider-border rounded-[2px] shadow-lider"
           >
-            {/* Tablist */}
-            <div
-              className="tablist-scroller border-b border-lider-border bg-lider-canvas/70 px-4 sm:px-6"
-              focusgroup="tablist nomemory"
-              role="tablist"
-              aria-label="Visões do sistema"
-            >
-              {TABS.map((tab, idx) => {
-                const selected = activeTab === tab.id;
-                const Icon = tab.icon;
-                return (
-                  <button
-                    key={tab.id}
-                    ref={(el) => {
-                      tabRefs.current[tab.id] = el;
-                    }}
-                    type="button"
-                    role="tab"
-                    id={tab.id}
-                    aria-selected={selected}
-                    focusgroupstart={selected ? "" : undefined}
-                    onClick={() => selectTab(tab.id)}
-                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                    className={[
-                      "px-4 sm:px-5 py-4 text-xs sm:text-[13px] font-display tracking-[0.04em] inline-flex items-center gap-2 whitespace-nowrap transition-colors",
-                      selected
-                        ? "text-lider-ink font-medium"
-                        : "text-lider-slate hover:text-lider-ink font-normal",
-                    ].join(" ")}
-                  >
-                    <Icon
-                      className={`w-3.5 h-3.5 ${
-                        selected ? "text-lider-wood" : "text-lider-muted"
-                      }`}
-                      strokeWidth={1.5}
-                    />
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Tabpanels (sem estilos de box no próprio elemento tabpanel para compatibilidade com hidden="until-found") */}
             <div>
               <div
                 ref={(el) => {
                   panelRefs.current["panel-itens"] = el;
                 }}
-                role="tabpanel"
                 id="panel-itens"
-                aria-labelledby="tab-itens"
-                tabIndex={activeTab === "tab-itens" ? 0 : undefined}
                 hidden={activeTab === "tab-itens" ? undefined : "until-found"}
               >
                 <ItemsTab
@@ -541,10 +528,7 @@ export default function App() {
                 ref={(el) => {
                   panelRefs.current["panel-corte"] = el;
                 }}
-                role="tabpanel"
                 id="panel-corte"
-                aria-labelledby="tab-corte"
-                tabIndex={activeTab === "tab-corte" ? 0 : undefined}
                 hidden={activeTab === "tab-corte" ? undefined : "until-found"}
               >
                 <BarsCutTab
@@ -558,10 +542,7 @@ export default function App() {
                 ref={(el) => {
                   panelRefs.current["panel-otimizacao"] = el;
                 }}
-                role="tabpanel"
                 id="panel-otimizacao"
-                aria-labelledby="tab-otimizacao"
-                tabIndex={activeTab === "tab-otimizacao" ? 0 : undefined}
                 hidden={activeTab === "tab-otimizacao" ? undefined : "until-found"}
               >
                 <OptimizationTab
@@ -579,10 +560,7 @@ export default function App() {
                 ref={(el) => {
                   panelRefs.current["panel-vidros"] = el;
                 }}
-                role="tabpanel"
                 id="panel-vidros"
-                aria-labelledby="tab-vidros"
-                tabIndex={activeTab === "tab-vidros" ? 0 : undefined}
                 hidden={activeTab === "tab-vidros" ? undefined : "until-found"}
               >
                 <GlassCutTab
@@ -596,10 +574,7 @@ export default function App() {
                 ref={(el) => {
                   panelRefs.current["panel-regras"] = el;
                 }}
-                role="tabpanel"
                 id="panel-regras"
-                aria-labelledby="tab-regras"
-                tabIndex={activeTab === "tab-regras" ? 0 : undefined}
                 hidden={activeTab === "tab-regras" ? undefined : "until-found"}
               >
                 <RulesTab

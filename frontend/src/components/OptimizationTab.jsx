@@ -5,9 +5,6 @@ import {
   ChevronRight,
   Clock,
   Download,
-  FileSpreadsheet,
-  Filter,
-  Layers,
   Loader2,
   Play,
   RotateCcw,
@@ -501,45 +498,47 @@ function filterScenarioAndComputeMetrics(
 
 function AngleLegend() {
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-3.5 py-2 border border-lider-border rounded-[2px] bg-lider-canvas/60 text-[11px] text-lider-slate">
-      <span className="font-display uppercase tracking-[0.06em] text-[10px] text-lider-muted font-medium">
-        Legenda dos Cortes 1D
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <svg viewBox="0 0 38 14" className="w-9 h-3.5 shrink-0" aria-hidden="true">
-          <polygon points="5,1 19,1 23,13 1,13" fill="#222222" />
-          <polygon points="19,1 37,1 33,13 23,13" fill="#8B5A2B" />
-        </svg>
-        <span>Simétrico // (Girar 180°)</span>
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <svg viewBox="0 0 38 14" className="w-9 h-3.5 shrink-0" aria-hidden="true">
-          <polygon points="5,1 14,1 18,13 1,13" fill="#222222" />
-          <polygon points="24,1 33,1 37,13 20,13" fill="#444444" />
-        </svg>
-        <span>Assimétrico \/ (Sem giro)</span>
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <svg viewBox="0 0 24 14" className="w-6 h-3.5 shrink-0" aria-hidden="true">
-          <polygon points="5,1 23,1 23,13 1,13" fill="#8B5A2B" />
-        </svg>
-        <span>45° / 90° (Misto)</span>
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <svg viewBox="0 0 24 14" className="w-6 h-3.5 shrink-0" aria-hidden="true">
-          <polygon points="1,1 23,1 23,13 1,13" fill="#444444" />
-        </svg>
-        <span>90° / 90° (Topo)</span>
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <span className="w-0.5 h-3.5 bg-lider-terracotta inline-block" aria-hidden="true" />
-        <span>Troca de ângulo (45°↔90°)</span>
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <span className="w-4 h-3 border border-lider-border loss-hatch inline-block" aria-hidden="true" />
-        <span>Sobra / Perda</span>
-      </span>
-    </div>
+    <details className="clean-disclosure text-xs text-lider-slate">
+      <summary className="py-1 text-lider-slate hover:text-lider-ink select-none inline-flex">
+        <span>Legenda do desenho das barras</span>
+      </summary>
+      <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2.5 border border-lider-border rounded-[2px] bg-lider-canvas/60 text-[11px] text-lider-slate">
+        <span className="inline-flex items-center gap-1.5">
+          <svg viewBox="0 0 38 14" className="w-8 h-3.5 shrink-0" aria-hidden="true">
+            <polygon points="5,1 19,1 23,13 1,13" fill="#222222" />
+            <polygon points="19,1 37,1 33,13 23,13" fill="#8B5A2B" />
+          </svg>
+          <span>Gira 180° (//)</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <svg viewBox="0 0 38 14" className="w-8 h-3.5 shrink-0" aria-hidden="true">
+            <polygon points="5,1 14,1 18,13 1,13" fill="#222222" />
+            <polygon points="24,1 33,1 37,13 20,13" fill="#444444" />
+          </svg>
+          <span>Sem giro (\/)</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <svg viewBox="0 0 24 14" className="w-5 h-3.5 shrink-0" aria-hidden="true">
+            <polygon points="5,1 23,1 23,13 1,13" fill="#8B5A2B" />
+          </svg>
+          <span>45° / 90°</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <svg viewBox="0 0 24 14" className="w-5 h-3.5 shrink-0" aria-hidden="true">
+            <polygon points="1,1 23,1 23,13 1,13" fill="#444444" />
+          </svg>
+          <span>90° / 90°</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-0.5 h-3.5 bg-lider-terracotta inline-block" aria-hidden="true" />
+          <span>Troca de ângulo</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="w-4 h-3 border border-lider-border loss-hatch inline-block" aria-hidden="true" />
+          <span>Sobra</span>
+        </span>
+      </div>
+    </details>
   );
 }
 
@@ -632,9 +631,9 @@ function BarCard({ bar, desponteMm = 0, showGroupBadge = false, isMaterial = tru
   }, [pieces, barLen, despontePct, kerfTotalPct]);
 
   return (
-    <div className="border border-lider-border rounded-[2px] bg-lider-surface p-4 space-y-3">
-      {/* Cabeçalho da Barra */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+    <div className="border border-lider-border rounded-[2px] bg-lider-surface p-4 space-y-2.5">
+      {/* Cabeçalho enxuto da Barra */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
         <div className="flex flex-wrap items-center gap-2 min-w-0">
           <span
             className={`inline-flex items-center px-2 py-0.5 font-mono text-xs font-medium rounded-[2px] ${badgeCls}`}
@@ -642,95 +641,25 @@ function BarCard({ bar, desponteMm = 0, showGroupBadge = false, isMaterial = tru
             #{showGroupBadge ? bar.barra_global_numero || bar.barra_numero : bar.barra_numero}
           </span>
           {showGroupBadge && (
-            <span
-              className={[
-                "inline-flex items-center px-2 py-0.5 text-[11px] font-medium border rounded-[2px]",
-                bar.origem_agrupamento === "codigo_perfil"
-                  ? "border-lider-wood/40 bg-lider-wood/5 text-lider-wood font-mono"
-                  : "border-lider-border bg-lider-canvas text-lider-charcoal",
-              ].join(" ")}
-            >
+            <span className="font-mono text-xs text-lider-wood font-medium">
               {bar.grupo_nome}
             </span>
           )}
-          {bar.angulos_resumo && (
-            <span className="inline-flex items-center px-2 py-0.5 font-mono text-[11px] border border-lider-border bg-lider-canvas text-lider-charcoal rounded-[2px]">
-              {bar.angulos_resumo}
-            </span>
-          )}
-          <span
-            className={[
-              "inline-flex items-center px-2 py-0.5 font-mono text-[11px] border rounded-[2px]",
-              isBarSimetrico
-                ? "border-lider-wood/40 bg-lider-wood/10 text-lider-wood"
-                : "border-lider-border bg-lider-canvas text-lider-slate",
-            ].join(" ")}
-            title={
-              isBarSimetrico
-                ? "Perfil simétrico: gira 180° para encaixe paralelo //"
-                : "Perfil assimétrico: não pode girar, corte em \\/"
-            }
-          >
-            {isBarSimetrico ? "Simétrico //" : "Assimétrico \\/"}
-          </span>
           <span className="font-mono text-xs sm:text-[13px] font-medium text-lider-ink">
             {seqText}
           </span>
-          <span className="text-xs text-lider-muted">
-            ({bar.qtd_pecas} {bar.qtd_pecas === 1 ? "peça" : "peças"})
-          </span>
+          {bar.angulos_resumo && (
+            <span className="font-mono text-[11px] text-lider-muted">
+              · {bar.angulos_resumo}
+            </span>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs tabular-nums shrink-0">
-          {isMaterial && (
-            <span
-              className={[
-                "inline-flex items-center px-2 py-0.5 text-[11px] border rounded-[2px]",
-                bar.troca_entrada
-                  ? "border-lider-terracotta/40 bg-lider-terracotta/5 text-lider-terracotta"
-                  : "border-lider-border bg-lider-canvas text-lider-slate",
-              ].join(" ")}
-              title="Trocas de medida na entrada e dentro desta barra"
-            >
-              {bar.troca_entrada ? "+1 troca entrada" : "0 troca entrada"} ·{" "}
-              {ajustesBarra} {ajustesBarra === 1 ? "ajuste" : "ajustes"}
-            </span>
-          )}
-          {trocasAnguloBarra > 0 && (
-            <span
-              className="inline-flex items-center px-2 py-0.5 text-[11px] border border-lider-terracotta/40 bg-lider-terracotta/5 text-lider-terracotta rounded-[2px]"
-              title="Trocas de ângulo (45° ↔ 90°) nesta barra"
-            >
-              {trocasAnguloBarra} {trocasAnguloBarra === 1 ? "troca âng." : "trocas âng."}
-            </span>
-          )}
-          {econChanfroMm > 0 && (
-            <span
-              className="inline-flex items-center px-2 py-0.5 text-[11px] border border-lider-wood/40 bg-lider-wood/10 text-lider-wood rounded-[2px]"
-              title="Material recuperado pelo encaixe paralelo // de chanfros 45°"
-            >
-              Econ. //: {fmtNum(econChanfroMm)} mm
-            </span>
-          )}
+        <div className="flex items-center gap-3 text-xs tabular-nums shrink-0">
           <span className="text-lider-slate">
-            Usado:{" "}
-            <strong className="font-medium text-lider-ink">
-              {fmtNum(bar.soma_pecas_mm)} mm
-            </strong>
+            Sobra <strong className="font-medium text-lider-ink">{fmtNum(bar.perda_mm)} mm</strong>
           </span>
-          {Number(bar.perda_serra_desponte_mm) > 0 && (
-            <span className="text-lider-muted">
-              Serra/Desp.: {fmtNum(bar.perda_serra_desponte_mm)} mm
-            </span>
-          )}
-          <span className="text-lider-terracotta">
-            Perda:{" "}
-            <strong className="font-medium">
-              {fmtNum(bar.perda_mm)} mm
-            </strong>{" "}
-            <span className="text-[11px]">({fmtNum(bar.perda_cm)} cm)</span>
-          </span>
-          <span className="inline-flex items-center px-2 py-0.5 text-[11px] font-medium border border-lider-wood/40 bg-lider-wood/5 text-lider-wood rounded-[2px]">
+          <span className="font-mono font-medium text-lider-wood">
             {fmtNum(bar.aproveitamento_pct)}%
           </span>
         </div>
@@ -879,7 +808,7 @@ function BarCard({ bar, desponteMm = 0, showGroupBadge = false, isMaterial = tru
           {kerfTotalPct > 0.2 && (
             <div
               style={{ width: `${kerfTotalPct}%` }}
-              title={`Serra (kerf): ${fmtNum(kerfTotalMm)} mm`}
+              title={`Perda da serra: ${fmtNum(kerfTotalMm)} mm`}
               className="h-full shrink-0"
             />
           )}
@@ -899,33 +828,56 @@ function BarCard({ bar, desponteMm = 0, showGroupBadge = false, isMaterial = tru
         </div>
       </div>
 
-      {/* Rodapé da barra: OPs e toggle de peças */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="font-mono text-lider-slate truncate">
+      {/* Rodapé discreto da barra */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-lider-slate">
+        <span className="font-mono truncate">
           OPs: {bar.ops || "-"}
         </span>
         <button
           type="button"
           onClick={() => setShowPieces((v) => !v)}
           aria-expanded={showPieces}
-          className="inline-flex items-center gap-1 px-2 py-1 text-xs text-lider-charcoal hover:text-lider-ink border border-lider-border hover:border-lider-charcoal rounded-[2px] bg-lider-canvas transition-colors"
+          className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] text-lider-charcoal hover:text-lider-ink rounded-[2px] hover:bg-lider-canvas transition-colors"
         >
           {showPieces ? (
             <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.5} />
           ) : (
             <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
           )}
-          <span>{showPieces ? "Ocultar peças" : "Ver sequência de cortes"}</span>
+          <span>
+            {showPieces ? "Ocultar detalhes" : `Detalhes (${bar.qtd_pecas})`}
+          </span>
         </button>
       </div>
 
       {showPieces && (
-        <div
-          tabIndex={0}
-          role="region"
-          aria-label={`Peças da barra ${bar.barra_numero}`}
-          className="table-wrapper stack-narrow max-h-[300px]"
-        >
+        <div className="space-y-2.5 pt-1">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-lider-slate tabular-nums">
+            <span>Usado: {fmtNum(bar.soma_pecas_mm)} mm</span>
+            {Number(bar.perda_serra_desponte_mm) > 0 && (
+              <span>Serra/Apara: {fmtNum(bar.perda_serra_desponte_mm)} mm</span>
+            )}
+            <span>{isBarSimetrico ? "Permite girar (//)" : "Sem giro (\\/)"}</span>
+            {isMaterial && (
+              <span>
+                {ajustesBarra} {ajustesBarra === 1 ? "regulagem" : "regulagens"}
+              </span>
+            )}
+            {trocasAnguloBarra > 0 && (
+              <span>{trocasAnguloBarra} troca(s) de ângulo</span>
+            )}
+            {econChanfroMm > 0 && (
+              <span className="text-lider-wood">
+                Economia no giro: {fmtNum(econChanfroMm)} mm
+              </span>
+            )}
+          </div>
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label={`Peças da barra ${bar.barra_numero}`}
+            className="table-wrapper stack-narrow max-h-[300px]"
+          >
           <table className="lider-table">
             <caption className="visually-hidden">
               Sequência de cortes na barra {bar.barra_numero}
@@ -1005,6 +957,7 @@ function BarCard({ bar, desponteMm = 0, showGroupBadge = false, isMaterial = tru
               })}
             </tbody>
           </table>
+        </div>
         </div>
       )}
     </div>
@@ -1094,13 +1047,13 @@ function ExecutionRouteTable({
           <tr>
             <th className="num-header">Passo</th>
             <th>Modelo</th>
-            <th>Cód. Perfil</th>
+            <th>Perfil</th>
             <th>Ângulos</th>
-            <th>Origem na Barra</th>
+            <th>Barra de Origem</th>
             <th className="num-header">Qtd Cortes</th>
             <th className="num-header">Medida (mm)</th>
             <th className="num-header">Sobra Antes → Depois (mm)</th>
-            <th>Ação / Cavalete</th>
+            <th>Destino da Sobra</th>
             <th>OPs</th>
             <th>Observação</th>
           </tr>
@@ -1142,7 +1095,7 @@ function ExecutionRouteTable({
                     <span>#{step.passo}</span>
                     {step.eh_drenagem && (
                       <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] border border-lider-charcoal/30 bg-lider-charcoal/5 text-lider-charcoal rounded-[2px]">
-                        Drenagem
+                        Limpar cavalete
                       </span>
                     )}
                     {step.troca_medida && (
@@ -1245,18 +1198,18 @@ export default function OptimizationTab({
 }) {
   const effectiveConfig = config || optimization?.config || {
     comprimento_barra_mm: 6000,
-    espessura_serra_mm: 0,
+    espessura_serra_mm: 3,
     desponte_mm: 0,
     separar_por_acabamento: false,
     priorizar_mesma_medida: false,
-    limite_sobras_simultaneas: null,
+    limite_sobras_simultaneas: 5,
   };
 
   const [barraMm, setBarraMm] = useState(
     String(effectiveConfig.comprimento_barra_mm ?? 6000)
   );
   const [serraMm, setSerraMm] = useState(
-    String(effectiveConfig.espessura_serra_mm ?? 0)
+    String(effectiveConfig.espessura_serra_mm ?? 3)
   );
   const [desponteMm, setDesponteMm] = useState(
     String(effectiveConfig.desponte_mm ?? 0)
@@ -1273,6 +1226,7 @@ export default function OptimizationTab({
       : ""
   );
   const [errors, setErrors] = useState({});
+  const [paramsOpen, setParamsOpen] = useState(false);
 
   const [activeScenario, setActiveScenario] = useState("material");
   const [tempoDisplayMode, setTempoDisplayMode] = useState("roteiro");
@@ -1291,7 +1245,7 @@ export default function OptimizationTab({
     const src = config || optimization?.config;
     if (!src) return;
     setBarraMm(String(src.comprimento_barra_mm ?? 6000));
-    setSerraMm(String(src.espessura_serra_mm ?? 0));
+    setSerraMm(String(src.espessura_serra_mm ?? 3));
     setDesponteMm(String(src.desponte_mm ?? 0));
     setSepararAcabamento(Boolean(src.separar_por_acabamento));
     setPriorizarMesmaMedida(Boolean(src.priorizar_mesma_medida));
@@ -1473,690 +1427,517 @@ export default function OptimizationTab({
   const inputBaseCls =
     "w-full h-10 px-3 bg-lider-surface border rounded-[2px] font-mono text-sm text-lider-ink tabular-nums focus:outline-none transition-colors";
   const barraMetrosLabel = fmtNum(activeBarraMm / 1000);
+  const activeSerraMm = Number(optimization?.config?.espessura_serra_mm ?? 3);
 
   return (
-    <div className="p-6 lg:p-8 space-y-6">
-      {/* Formulário de Parâmetros Configuráveis (sem perda máxima) */}
-      <form
-        onSubmit={handleSubmit}
-        noValidate
-        aria-labelledby="opt-params-title"
-        className="border border-lider-border rounded-[2px] bg-lider-canvas/60 p-5 space-y-4"
+    <div className="p-5 sm:p-6 lg:p-8 space-y-6">
+      {/* Painel recolhível de parâmetros de corte (mantém a tela limpa no dia a dia) */}
+      <details
+        open={paramsOpen || !hasData || Object.keys(errors).length > 0}
+        onToggle={(e) => setParamsOpen(e.currentTarget.open)}
+        className="clean-disclosure border border-lider-border rounded-[2px] bg-lider-canvas/60"
       >
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
-          <div>
-            <h3
-              id="opt-params-title"
-              className="font-display font-normal text-base text-lider-ink"
-            >
-              Parâmetros da Otimização Linear em Barras
-            </h3>
-            <p className="text-xs text-lider-slate mt-0.5">
-              Agrupamento físico pelo Código do Perfil cadastrado em Regras e Descontos (fallback: Modelo + Tipo). Calcula em paralelo o melhor aproveitamento de material e o menor tempo de execução.
-            </p>
-          </div>
-          {Object.keys(errors).length > 0 && (
-            <div
-              role="status"
-              aria-live="polite"
-              className="inline-flex items-center gap-1.5 text-xs text-red-800 bg-red-50 border border-red-700/30 px-2.5 py-1 rounded-[2px]"
-            >
-              <AlertCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
-              <span>Corrija os campos destacados antes de otimizar.</span>
-            </div>
-          )}
-        </div>
+        <summary className="px-4 sm:px-5 py-3.5 select-none hover:bg-lider-canvas transition-colors">
+          <SlidersHorizontal
+            className="w-4 h-4 text-lider-wood shrink-0"
+            strokeWidth={1.5}
+          />
+          <span className="font-display font-medium text-xs uppercase tracking-[0.08em] text-lider-ink">
+            Configurações de Corte
+          </span>
+          <span className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-xs text-lider-slate tabular-nums">
+            <span>Barra {barraMetrosLabel} m</span>
+            <span aria-hidden="true" className="text-lider-border">·</span>
+            <span>Serra {fmtNum(activeSerraMm)} mm</span>
+            <span aria-hidden="true" className="text-lider-border">·</span>
+            <span>Apara {fmtNum(activeDesponteMm)} mm</span>
+            <span aria-hidden="true" className="text-lider-border">·</span>
+            <span>
+              {activeLimiteSobras != null
+                ? `Até ${activeLimiteSobras} cavalete(s)`
+                : "Cavaletes ilimitados"}
+            </span>
+          </span>
+        </summary>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-start">
-          {/* Comprimento da barra (mm) */}
-          <div className="space-y-1">
-            <label
-              htmlFor={`${uid}-barra`}
-              className="block text-[11px] uppercase tracking-[0.06em] text-lider-slate"
-            >
-              Barra (mm)
-            </label>
-            <input
-              ref={barraRef}
-              id={`${uid}-barra`}
-              name="comprimento_barra_mm"
-              type="text"
-              inputMode="decimal"
-              value={barraMm}
-              onChange={(e) => {
-                setBarraMm(e.target.value);
-                if (errors.barraMm || errors.desponteMm) {
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          aria-label="Configurações de corte das barras"
+          className="px-4 sm:px-5 pb-5 pt-4 border-t border-lider-border space-y-4 bg-lider-surface/60"
+        >
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+            <p className="text-xs text-lider-slate">
+              Perfis com o mesmo código são unidos automaticamente para aproveitar melhor as barras.
+            </p>
+            {Object.keys(errors).length > 0 && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="inline-flex items-center gap-1.5 text-xs text-red-800 bg-red-50 border border-red-700/30 px-2.5 py-1 rounded-[2px]"
+              >
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+                <span>Corrija os campos destacados antes de recalcular.</span>
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-start">
+            {/* Tamanho da barra (mm) */}
+            <div className="space-y-1">
+              <label
+                htmlFor={`${uid}-barra`}
+                className="block text-[11px] uppercase tracking-[0.06em] text-lider-slate"
+              >
+                Tamanho da Barra (mm)
+              </label>
+              <input
+                ref={barraRef}
+                id={`${uid}-barra`}
+                name="comprimento_barra_mm"
+                type="text"
+                inputMode="decimal"
+                value={barraMm}
+                onChange={(e) => {
+                  setBarraMm(e.target.value);
+                  if (errors.barraMm || errors.desponteMm) {
+                    setErrors((prev) => ({
+                      ...prev,
+                      barraMm: undefined,
+                      desponteMm: undefined,
+                    }));
+                  }
+                }}
+                onBlur={() => {
+                  const { nextErrors } = validateFields();
                   setErrors((prev) => ({
                     ...prev,
-                    barraMm: undefined,
-                    desponteMm: undefined,
+                    barraMm: nextErrors.barraMm,
+                    desponteMm: nextErrors.desponteMm,
                   }));
-                }
-              }}
-              onBlur={() => {
-                const { nextErrors } = validateFields();
-                setErrors((prev) => ({
-                  ...prev,
-                  barraMm: nextErrors.barraMm,
-                  desponteMm: nextErrors.desponteMm,
-                }));
-              }}
-              aria-invalid={errors.barraMm ? "true" : undefined}
-              aria-describedby={`${uid}-barra-help`}
-              className={`${inputBaseCls} ${
-                errors.barraMm
-                  ? "border-red-700 focus:border-red-700"
-                  : "border-lider-border focus:border-lider-charcoal"
-              }`}
-            />
-            <p
-              id={`${uid}-barra-help`}
-              className={`text-[11px] ${
-                errors.barraMm ? "text-red-700" : "text-lider-muted"
-              }`}
-            >
-              {errors.barraMm || `= ${fmtNum((Number(barraMm) || 0) / 1000)} m`}
-            </p>
+                }}
+                aria-invalid={errors.barraMm ? "true" : undefined}
+                aria-describedby={`${uid}-barra-help`}
+                className={`${inputBaseCls} ${
+                  errors.barraMm
+                    ? "border-red-700 focus:border-red-700"
+                    : "border-lider-border focus:border-lider-charcoal"
+                }`}
+              />
+              <p
+                id={`${uid}-barra-help`}
+                className={`text-[11px] ${
+                  errors.barraMm ? "text-red-700" : "text-lider-muted"
+                }`}
+              >
+                {errors.barraMm || `Equivale a ${fmtNum((Number(barraMm) || 0) / 1000)} m`}
+              </p>
+            </div>
+
+            {/* Espessura da Serra (mm) */}
+            <div className="space-y-1">
+              <label
+                htmlFor={`${uid}-serra`}
+                className="block text-[11px] uppercase tracking-[0.06em] text-lider-slate"
+              >
+                Espessura da Serra (mm)
+              </label>
+              <input
+                ref={serraRef}
+                id={`${uid}-serra`}
+                name="espessura_serra_mm"
+                type="text"
+                inputMode="decimal"
+                value={serraMm}
+                onChange={(e) => {
+                  setSerraMm(e.target.value);
+                  if (errors.serraMm) {
+                    setErrors((prev) => ({ ...prev, serraMm: undefined }));
+                  }
+                }}
+                onBlur={() => {
+                  const { nextErrors } = validateFields();
+                  setErrors((prev) => ({ ...prev, serraMm: nextErrors.serraMm }));
+                }}
+                aria-invalid={errors.serraMm ? "true" : undefined}
+                aria-describedby={`${uid}-serra-help`}
+                className={`${inputBaseCls} ${
+                  errors.serraMm
+                    ? "border-red-700 focus:border-red-700"
+                    : "border-lider-border focus:border-lider-charcoal"
+                }`}
+              />
+              <p
+                id={`${uid}-serra-help`}
+                className={`text-[11px] ${
+                  errors.serraMm ? "text-red-700" : "text-lider-muted"
+                }`}
+              >
+                {errors.serraMm || "Perda do disco a cada corte"}
+              </p>
+            </div>
+
+            {/* Apara das Pontas (mm) */}
+            <div className="space-y-1">
+              <label
+                htmlFor={`${uid}-desponte`}
+                className="block text-[11px] uppercase tracking-[0.06em] text-lider-slate"
+              >
+                Apara das Pontas (mm)
+              </label>
+              <input
+                ref={desponteRef}
+                id={`${uid}-desponte`}
+                name="desponte_mm"
+                type="text"
+                inputMode="decimal"
+                value={desponteMm}
+                onChange={(e) => {
+                  setDesponteMm(e.target.value);
+                  if (errors.desponteMm) {
+                    setErrors((prev) => ({ ...prev, desponteMm: undefined }));
+                  }
+                }}
+                onBlur={() => {
+                  const { nextErrors } = validateFields();
+                  setErrors((prev) => ({ ...prev, desponteMm: nextErrors.desponteMm }));
+                }}
+                aria-invalid={errors.desponteMm ? "true" : undefined}
+                aria-describedby={`${uid}-desponte-help`}
+                className={`${inputBaseCls} ${
+                  errors.desponteMm
+                    ? "border-red-700 focus:border-red-700"
+                    : "border-lider-border focus:border-lider-charcoal"
+                }`}
+              />
+              <p
+                id={`${uid}-desponte-help`}
+                className={`text-[11px] ${
+                  errors.desponteMm ? "text-red-700" : "text-lider-muted"
+                }`}
+              >
+                {errors.desponteMm || "Corte de limpeza nas pontas"}
+              </p>
+            </div>
+
+            {/* Limite de Cavaletes */}
+            <div className="space-y-1">
+              <label
+                htmlFor={`${uid}-cavalete`}
+                className="block text-[11px] uppercase tracking-[0.06em] text-lider-slate"
+              >
+                Limite de Cavaletes
+              </label>
+              <input
+                ref={limiteSobrasRef}
+                id={`${uid}-cavalete`}
+                name="limite_sobras_simultaneas"
+                type="text"
+                inputMode="numeric"
+                placeholder="Ilimitado"
+                value={limiteSobras}
+                onChange={(e) => {
+                  setLimiteSobras(e.target.value);
+                  if (errors.limiteSobras) {
+                    setErrors((prev) => ({ ...prev, limiteSobras: undefined }));
+                  }
+                }}
+                onBlur={() => {
+                  const { nextErrors } = validateFields();
+                  setErrors((prev) => ({ ...prev, limiteSobras: nextErrors.limiteSobras }));
+                }}
+                aria-invalid={errors.limiteSobras ? "true" : undefined}
+                aria-describedby={`${uid}-cavalete-help`}
+                className={`${inputBaseCls} ${
+                  errors.limiteSobras
+                    ? "border-red-700 focus:border-red-700"
+                    : "border-lider-border focus:border-lider-charcoal"
+                }`}
+              />
+              <p
+                id={`${uid}-cavalete-help`}
+                className={`text-[11px] ${
+                  errors.limiteSobras ? "text-red-700" : "text-lider-muted"
+                }`}
+              >
+                {errors.limiteSobras || "Máx. de sobras abertas (vazio = ilimitado)"}
+              </p>
+            </div>
+
+            {/* Botão Recalcular */}
+            <div className="lg:pt-5 flex justify-end">
+              <button
+                type="submit"
+                disabled={!hasData || isOptimizing}
+                className="w-full h-10 px-4 bg-lider-charcoal hover:bg-lider-ink disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-display uppercase tracking-[0.08em] font-medium rounded-[2px] inline-flex items-center justify-center gap-2 transition-colors"
+              >
+                {isOptimizing ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} />
+                ) : (
+                  <Play className="w-3.5 h-3.5" strokeWidth={1.5} />
+                )}
+                <span>Recalcular Plano</span>
+              </button>
+            </div>
           </div>
 
-          {/* Serra / Kerf (mm) */}
-          <div className="space-y-1">
-            <label
-              htmlFor={`${uid}-serra`}
-              className="block text-[11px] uppercase tracking-[0.06em] text-lider-slate"
-            >
-              Serra / Kerf (mm)
-            </label>
-            <input
-              ref={serraRef}
-              id={`${uid}-serra`}
-              name="espessura_serra_mm"
-              type="text"
-              inputMode="decimal"
-              value={serraMm}
-              onChange={(e) => {
-                setSerraMm(e.target.value);
-                if (errors.serraMm) {
-                  setErrors((prev) => ({ ...prev, serraMm: undefined }));
-                }
-              }}
-              onBlur={() => {
-                const { nextErrors } = validateFields();
-                setErrors((prev) => ({ ...prev, serraMm: nextErrors.serraMm }));
-              }}
-              aria-invalid={errors.serraMm ? "true" : undefined}
-              aria-describedby={`${uid}-serra-help`}
-              className={`${inputBaseCls} ${
-                errors.serraMm
-                  ? "border-red-700 focus:border-red-700"
-                  : "border-lider-border focus:border-lider-charcoal"
-              }`}
-            />
-            <p
-              id={`${uid}-serra-help`}
-              className={`text-[11px] ${
-                errors.serraMm ? "text-red-700" : "text-lider-muted"
-              }`}
-            >
-              {errors.serraMm || "Desconto por corte entre peças"}
-            </p>
-          </div>
+          {/* Opções adicionais */}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-3 border-t border-lider-border/70">
+            <div className="flex items-center">
+              <input
+                id={`${uid}-acab`}
+                name="separar_por_acabamento"
+                type="checkbox"
+                checked={separarAcabamento}
+                onChange={(e) => setSepararAcabamento(e.target.checked)}
+                className="w-4 h-4 rounded-[2px] border-lider-border text-lider-wood focus:ring-lider-wood cursor-pointer shrink-0"
+              />
+              <label
+                htmlFor={`${uid}-acab`}
+                className="ml-2 text-xs text-lider-ink cursor-pointer select-none leading-snug"
+              >
+                Separar barras por cor / acabamento
+              </label>
+            </div>
 
-          {/* Desponte (mm) */}
-          <div className="space-y-1">
-            <label
-              htmlFor={`${uid}-desponte`}
-              className="block text-[11px] uppercase tracking-[0.06em] text-lider-slate"
-            >
-              Desponte (mm)
-            </label>
-            <input
-              ref={desponteRef}
-              id={`${uid}-desponte`}
-              name="desponte_mm"
-              type="text"
-              inputMode="decimal"
-              value={desponteMm}
-              onChange={(e) => {
-                setDesponteMm(e.target.value);
-                if (errors.desponteMm) {
-                  setErrors((prev) => ({ ...prev, desponteMm: undefined }));
-                }
-              }}
-              onBlur={() => {
-                const { nextErrors } = validateFields();
-                setErrors((prev) => ({ ...prev, desponteMm: nextErrors.desponteMm }));
-              }}
-              aria-invalid={errors.desponteMm ? "true" : undefined}
-              aria-describedby={`${uid}-desponte-help`}
-              className={`${inputBaseCls} ${
-                errors.desponteMm
-                  ? "border-red-700 focus:border-red-700"
-                  : "border-lider-border focus:border-lider-charcoal"
-              }`}
-            />
-            <p
-              id={`${uid}-desponte-help`}
-              className={`text-[11px] ${
-                errors.desponteMm ? "text-red-700" : "text-lider-muted"
-              }`}
-            >
-              {errors.desponteMm || "Perda fixa nas pontas"}
-            </p>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <input
+                id={`${uid}-mesma-medida`}
+                name="priorizar_mesma_medida"
+                type="checkbox"
+                checked={priorizarMesmaMedida}
+                onChange={(e) => setPriorizarMesmaMedida(e.target.checked)}
+                className="w-4 h-4 rounded-[2px] border-lider-border text-lider-wood focus:ring-lider-wood cursor-pointer shrink-0"
+              />
+              <label
+                htmlFor={`${uid}-mesma-medida`}
+                className="text-xs text-lider-ink cursor-pointer select-none leading-snug"
+              >
+                Agrupar peças iguais na mesma barra
+              </label>
+              <span className="text-[11px] text-lider-muted">
+                (menos regulagens no batente, sem acumular sobras no cavalete)
+              </span>
+            </div>
           </div>
-
-          {/* Cavalete Sobras (máx.) */}
-          <div className="space-y-1">
-            <label
-              htmlFor={`${uid}-cavalete`}
-              className="block text-[11px] uppercase tracking-[0.06em] text-lider-slate"
-            >
-              Cavalete Sobras (máx.)
-            </label>
-            <input
-              ref={limiteSobrasRef}
-              id={`${uid}-cavalete`}
-              name="limite_sobras_simultaneas"
-              type="text"
-              inputMode="numeric"
-              placeholder="Ilimitado"
-              value={limiteSobras}
-              onChange={(e) => {
-                setLimiteSobras(e.target.value);
-                if (errors.limiteSobras) {
-                  setErrors((prev) => ({ ...prev, limiteSobras: undefined }));
-                }
-              }}
-              onBlur={() => {
-                const { nextErrors } = validateFields();
-                setErrors((prev) => ({ ...prev, limiteSobras: nextErrors.limiteSobras }));
-              }}
-              aria-invalid={errors.limiteSobras ? "true" : undefined}
-              aria-describedby={`${uid}-cavalete-help`}
-              className={`${inputBaseCls} ${
-                errors.limiteSobras
-                  ? "border-red-700 focus:border-red-700"
-                  : "border-lider-border focus:border-lider-charcoal"
-              }`}
-            />
-            <p
-              id={`${uid}-cavalete-help`}
-              className={`text-[11px] ${
-                errors.limiteSobras ? "text-red-700" : "text-lider-muted"
-              }`}
-            >
-              {errors.limiteSobras || "Vazio = ilimitado · Ex.: 3 a 5 (Tempo)"}
-            </p>
-          </div>
-
-          {/* Botão Otimizar */}
-          <div className="lg:pt-5 flex justify-end">
-            <button
-              type="submit"
-              disabled={!hasData || isOptimizing}
-              className="w-full h-10 px-4 bg-lider-charcoal hover:bg-lider-ink disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-display uppercase tracking-[0.08em] font-medium rounded-[2px] inline-flex items-center justify-center gap-2 transition-colors"
-            >
-              {isOptimizing ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} />
-              ) : (
-                <Play className="w-3.5 h-3.5" strokeWidth={1.5} />
-              )}
-              <span>Otimizar Barras</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Opções operacionais de agrupamento e serra manual */}
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-3 border-t border-lider-border/70">
-          <div className="flex items-center">
-            <input
-              id={`${uid}-acab`}
-              name="separar_por_acabamento"
-              type="checkbox"
-              checked={separarAcabamento}
-              onChange={(e) => setSepararAcabamento(e.target.checked)}
-              className="w-4 h-4 rounded-[2px] border-lider-border text-lider-wood focus:ring-lider-wood cursor-pointer shrink-0"
-            />
-            <label
-              htmlFor={`${uid}-acab`}
-              className="ml-2 text-xs text-lider-ink cursor-pointer select-none leading-snug"
-            >
-              Separar por acabamento
-            </label>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <input
-              id={`${uid}-mesma-medida`}
-              name="priorizar_mesma_medida"
-              type="checkbox"
-              checked={priorizarMesmaMedida}
-              onChange={(e) => setPriorizarMesmaMedida(e.target.checked)}
-              className="w-4 h-4 rounded-[2px] border-lider-border text-lider-wood focus:ring-lider-wood cursor-pointer shrink-0"
-            />
-            <label
-              htmlFor={`${uid}-mesma-medida`}
-              className="text-xs text-lider-ink cursor-pointer select-none leading-snug"
-            >
-              Priorizar mesma medida por barra (Serra manual · 0 sobras)
-            </label>
-            <span className="text-[11px] text-lider-muted">
-              (agrupa peças iguais no Cenário 1 reduzindo trocas de batente)
-            </span>
-          </div>
-        </div>
-      </form>
+        </form>
+      </details>
 
       {!hasData || !cenarios ? (
         <div className="border border-lider-border rounded-[2px] bg-lider-surface px-6 py-14 text-center text-sm text-lider-muted">
-          Nenhum dado carregado. Consulte o ERP ou carregue um ou mais arquivos HTML para otimizar as barras de 6 m.
+          Nenhum lote carregado. Use o menu lateral <strong>Carregar Ordens</strong> para enviar arquivos HTML ou consultar o ERP.
         </div>
       ) : (
         <>
-          {/* Seletor Comparativo dos 2 Cenários (100% dinâmico pelo filtro) */}
-          <fieldset className="space-y-2">
-            <legend className="text-[11px] uppercase tracking-[0.08em] text-lider-slate font-medium">
-              Comparativo e Seleção de Cenário {hasActiveFilter ? "· Recorte Filtrado" : ""}
-            </legend>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {/* Cenário 1: Aproveitamento de Material */}
-              <label
-                htmlFor={`${uid}-scen-mat`}
-                className={[
-                  "cursor-pointer border rounded-[2px] p-4 flex flex-col justify-between gap-3 transition-colors select-none",
-                  activeScenario === "material"
-                    ? "border-lider-charcoal bg-lider-surface shadow-lider ring-1 ring-lider-charcoal/15"
-                    : "border-lider-border bg-lider-canvas/50 hover:bg-lider-surface",
-                ].join(" ")}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-start gap-2.5 min-w-0">
-                    <input
-                      type="radio"
-                      id={`${uid}-scen-mat`}
-                      name="opt_scenario"
-                      value="material"
-                      checked={activeScenario === "material"}
-                      onChange={() => setActiveScenario("material")}
-                      className="mt-0.5 text-lider-charcoal focus:ring-lider-charcoal"
-                    />
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-display font-medium text-sm text-lider-ink">
-                          Cenário 1 — Aproveitamento de Material
-                        </span>
-                        {activePriorizarMesmaMedida && (
-                          <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium border border-lider-charcoal/30 bg-lider-charcoal/5 text-lider-charcoal rounded-[2px]">
-                            Serra manual · Mesma medida 1º
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-xs text-lider-slate">
-                        {activePriorizarMesmaMedida
-                          ? `Agrupa medidas iguais nas barras ${barraMetrosLabel}m (0 sobras no cavalete, menos ajustes manuais).`
-                          : `Menor consumo de barras ${barraMetrosLabel}m com encadeamento de medidas entre barras.`}
-                      </span>
-                    </div>
+          {/* 2 Cartões Limpos de Modo de Corte (sem faixa duplicada de KPIs) */}
+          <div
+            role="radiogroup"
+            aria-label="Modo de corte das barras"
+            className="grid grid-cols-1 lg:grid-cols-2 gap-4"
+          >
+            {/* Modo 1: Menor Consumo */}
+            <label
+              htmlFor={`${uid}-scen-mat`}
+              className={[
+                "cursor-pointer border rounded-[2px] p-5 flex flex-col justify-between gap-4 transition-colors select-none",
+                activeScenario === "material"
+                  ? "border-lider-charcoal bg-lider-surface"
+                  : "border-lider-border bg-lider-canvas/40 hover:bg-lider-surface/80",
+              ].join(" ")}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <input
+                    type="radio"
+                    id={`${uid}-scen-mat`}
+                    name="opt_scenario"
+                    value="material"
+                    checked={activeScenario === "material"}
+                    onChange={() => setActiveScenario("material")}
+                    className="mt-1 text-lider-charcoal focus:ring-lider-charcoal"
+                  />
+                  <div>
+                    <span className="block font-display font-medium text-sm text-lider-ink">
+                      Menor Consumo de Barras
+                    </span>
+                    <span className="block text-xs text-lider-slate mt-0.5">
+                      {activePriorizarMesmaMedida
+                        ? "Agrupa peças iguais na mesma barra, sem sobras no cavalete."
+                        : `Prioriza gastar menos barras de ${barraMetrosLabel} m.`}
+                    </span>
                   </div>
-                  <Scissors className="w-4 h-4 text-lider-wood shrink-0 mt-0.5" strokeWidth={1.5} />
                 </div>
+                <Scissors className="w-4 h-4 text-lider-wood/80 shrink-0 mt-0.5" strokeWidth={1.5} />
+              </div>
 
-                <div className="space-y-2">
-                  <div className="grid grid-cols-4 gap-2 pt-2 border-t border-lider-border text-xs tabular-nums">
-                    <div>
-                      <span className="block text-[10px] uppercase text-lider-muted">Barras</span>
-                      <strong className="font-medium text-lider-ink text-sm">
-                        {mMat.totalBarras}
-                      </strong>
-                    </div>
-                    <div>
-                      <span className="block text-[10px] uppercase text-lider-muted">Aproveit.</span>
-                      <strong className="font-medium text-lider-wood text-sm">
-                        {fmtNum(mMat.aproveitamentoMedioPct)}%
-                      </strong>
-                    </div>
-                    <div>
-                      <span className="block text-[10px] uppercase text-lider-muted">Perda</span>
-                      <strong className="font-medium text-lider-ink text-sm">
-                        {fmtNum(mMat.totalPerdaMetros)} m
-                      </strong>
-                    </div>
-                    <div>
-                      <span className="block text-[10px] uppercase text-lider-muted">Ajustes</span>
-                      <strong className="font-medium text-lider-ink text-sm">
-                        {mMat.totalAjustes}
-                      </strong>
-                      <span className="block text-[10px] text-lider-muted">
-                        {mMat.totalTrocasAngulo} âng.
-                      </span>
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-lider-slate pt-1.5 border-t border-lider-border/60 tabular-nums">
-                    Cavalete: 0 sobras · 0 retomadas · {mMat.totalBarrasComplexas}{" "}
-                    {mMat.totalBarrasComplexas === 1 ? "barra" : "barras"} c/ 4+ med.
-                  </p>
-                </div>
-              </label>
-
-              {/* Cenário 2: Tempo de Execução */}
-              <label
-                htmlFor={`${uid}-scen-tmp`}
-                className={[
-                  "cursor-pointer border rounded-[2px] p-4 flex flex-col justify-between gap-3 transition-colors select-none",
-                  activeScenario === "tempo_execucao"
-                    ? "border-lider-wood bg-lider-surface shadow-lider ring-1 ring-lider-wood/20"
-                    : "border-lider-border bg-lider-canvas/50 hover:bg-lider-surface",
-                ].join(" ")}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-start gap-2.5 min-w-0">
-                    <input
-                      type="radio"
-                      id={`${uid}-scen-tmp`}
-                      name="opt_scenario"
-                      value="tempo_execucao"
-                      checked={activeScenario === "tempo_execucao"}
-                      onChange={() => setActiveScenario("tempo_execucao")}
-                      className="mt-0.5 text-lider-wood focus:ring-lider-wood"
-                    />
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-display font-medium text-sm text-lider-ink">
-                          Cenário 2 — Tempo de Execução (Maior → Menor)
-                        </span>
-                        {activeLimiteSobras != null && (
-                          <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium border border-lider-terracotta/40 bg-lider-terracotta/10 text-lider-terracotta rounded-[2px]">
-                            Cavalete ≤ {activeLimiteSobras}
-                          </span>
-                        )}
-                        {diffAdjTmpVsMat > 0 && (
-                          <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium border border-lider-wood/40 bg-lider-wood/10 text-lider-wood rounded-[2px]">
-                            −{fmtNum(reducaoAdjPct)}% trocas
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-xs text-lider-slate">
-                        {activeLimiteSobras != null
-                          ? `Corte em ondas por medida com drenagem automática do cavalete (máx. ${activeLimiteSobras} sobra(s) simultânea(s)).`
-                          : "Corte em lote por medida reaproveitando barras semi-cortadas (mínimo de ajustes)."}
-                      </span>
-                    </div>
-                  </div>
-                  <Clock className="w-4 h-4 text-lider-wood shrink-0 mt-0.5" strokeWidth={1.5} />
-                </div>
-
-                <div className="space-y-2">
-                  <div className="grid grid-cols-4 gap-2 pt-2 border-t border-lider-border text-xs tabular-nums">
-                    <div>
-                      <span className="block text-[10px] uppercase text-lider-muted">Barras</span>
-                      <strong className="font-medium text-lider-ink text-sm">
-                        {mTmp.totalBarras}
-                      </strong>{" "}
-                      <span className="text-[11px] text-lider-muted">
-                        {diffBarsTmpVsMat === 0
-                          ? "(=)"
-                          : diffBarsTmpVsMat > 0
-                          ? `(+${diffBarsTmpVsMat})`
-                          : `(${diffBarsTmpVsMat})`}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="block text-[10px] uppercase text-lider-muted">Aproveit.</span>
-                      <strong className="font-medium text-lider-wood text-sm">
-                        {fmtNum(mTmp.aproveitamentoMedioPct)}%
-                      </strong>
-                    </div>
-                    <div>
-                      <span className="block text-[10px] uppercase text-lider-muted">Perda</span>
-                      <strong className="font-medium text-lider-ink text-sm">
-                        {fmtNum(mTmp.totalPerdaMetros)} m
-                      </strong>
-                    </div>
-                    <div>
-                      <span className="block text-[10px] uppercase text-lider-muted">Ajustes</span>
-                      <strong className="font-medium text-lider-wood text-sm">
-                        {mTmp.totalAjustes}
-                      </strong>
-                      <span className="block text-[10px] text-lider-muted">
-                        {mTmp.totalTrocasAngulo} âng.
-                      </span>
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-lider-slate pt-1.5 border-t border-lider-border/60 tabular-nums">
-                    Cavalete: pico {mTmp.picoSobrasSimultaneas}{" "}
-                    {mTmp.picoSobrasSimultaneas === 1 ? "sobra" : "sobras"} ·{" "}
-                    {mTmp.totalRetomadasSobras}{" "}
-                    {mTmp.totalRetomadasSobras === 1 ? "retomada" : "retomadas"}
-                    {mTmp.totalCiclosDrenagem > 0
-                      ? ` · ${mTmp.totalCiclosDrenagem} onda(s) de drenagem`
-                      : mTmp.totalSobrasEncerradasLimite > 0
-                      ? ` · ${mTmp.totalSobrasEncerradasLimite} encerrada(s) p/ limite`
-                      : ""}
-                  </p>
-                </div>
-              </label>
-            </div>
-          </fieldset>
-
-          {/* Faixa de 5 KPIs Dinâmicos conforme o Filtro e Cenário Ativo */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-4">
-            <article className="bg-lider-surface border border-lider-border rounded-[2px] shadow-lider p-4 flex flex-col justify-between gap-2">
-              <div className="flex items-center justify-between">
-                <span className="font-display text-[11px] uppercase tracking-[0.08em] text-lider-muted font-medium">
-                  Barras {barraMetrosLabel}m
-                </span>
-                <Scissors className="w-4 h-4 text-lider-wood" strokeWidth={1.5} />
-              </div>
-              <div>
-                <strong className="block font-display font-normal text-2xl text-lider-ink tabular-nums">
-                  {activeMetrics.totalBarras}
-                </strong>
-                <span className="block text-xs text-lider-slate mt-0.5 tabular-nums">
-                  {activeMetrics.totalPecas} peças · {fmtNum(activeMetrics.totalMetrosPecas)} m
-                </span>
-              </div>
-            </article>
-
-            <article className="bg-lider-surface border border-lider-border rounded-[2px] shadow-lider p-4 flex flex-col justify-between gap-2">
-              <div className="flex items-center justify-between">
-                <span className="font-display text-[11px] uppercase tracking-[0.08em] text-lider-muted font-medium">
-                  Aproveit. Médio / Barra
-                </span>
-                <Layers className="w-4 h-4 text-lider-wood" strokeWidth={1.5} />
-              </div>
-              <div>
-                <strong className="block font-display font-normal text-2xl text-lider-wood tabular-nums">
-                  {fmtNum(activeMetrics.aproveitamentoMedioPct)}%
-                </strong>
-                <span className="block text-xs text-lider-slate mt-0.5">
-                  {activeScenario === "material"
-                    ? "Cenário Material"
-                    : "Cenário Tempo (Lote FFD)"}
-                </span>
-              </div>
-            </article>
-
-            <article className="bg-lider-surface border border-lider-border rounded-[2px] shadow-lider p-4 flex flex-col justify-between gap-2">
-              <div className="flex items-center justify-between">
-                <span className="font-display text-[11px] uppercase tracking-[0.08em] text-lider-muted font-medium">
-                  Perda Total
-                </span>
-                <AlertCircle className="w-4 h-4 text-lider-terracotta" strokeWidth={1.5} />
-              </div>
-              <div>
-                <strong className="block font-display font-normal text-2xl text-lider-terracotta tabular-nums">
-                  {fmtNum(activeMetrics.totalPerdaMm)} mm
-                </strong>
-                <span className="block text-xs text-lider-slate mt-0.5 tabular-nums">
-                  {fmtNum(activeMetrics.totalPerdaMetros)} m · Média{" "}
-                  {fmtNum(activeMetrics.perdaMediaBarraMm)} mm/barra
-                </span>
-              </div>
-            </article>
-
-            <article className="bg-lider-surface border border-lider-border rounded-[2px] shadow-lider p-4 flex flex-col justify-between gap-2">
-              <div className="flex items-center justify-between">
-                <span className="font-display text-[11px] uppercase tracking-[0.08em] text-lider-muted font-medium">
-                  Ajustes no Corte
-                </span>
-                <SlidersHorizontal className="w-4 h-4 text-lider-wood" strokeWidth={1.5} />
-              </div>
-              <div>
-                <strong className="block font-display font-normal text-2xl text-lider-ink tabular-nums">
-                  {activeMetrics.totalAjustes}
-                </strong>
-                <span className="block text-xs text-lider-slate mt-0.5 tabular-nums">
-                  {activeScenario === "material"
-                    ? `Medida (Tempo: ${mTmp.totalAjustes}) · ${activeMetrics.totalTrocasAngulo} trocas âng.`
-                    : diffAdjTmpVsMat > 0
-                    ? `${diffAdjTmpVsMat} med. a menos (−${fmtNum(reducaoAdjPct)}%) · ${activeMetrics.totalTrocasAngulo} trocas âng.`
-                    : `Trocas medida · ${activeMetrics.totalTrocasAngulo} trocas âng.`}
-                </span>
-              </div>
-            </article>
-
-            <article className="bg-lider-surface border border-lider-border rounded-[2px] shadow-lider p-4 flex flex-col justify-between gap-2">
-              <div className="flex items-center justify-between">
-                <span className="font-display text-[11px] uppercase tracking-[0.08em] text-lider-muted font-medium">
-                  Grupos de Perfil
-                </span>
-                <Filter
-                  className={`w-4 h-4 ${
-                    hasActiveFilter ? "text-lider-terracotta" : "text-lider-wood"
-                  }`}
-                  strokeWidth={1.5}
-                />
-              </div>
-              <div>
-                <strong className="block font-display font-normal text-2xl text-lider-ink tabular-nums">
-                  {activeMetrics.gruposExibidos}
-                  <span className="text-base text-lider-muted">
-                    /{activeMetrics.totalGrupos}
+              <div className="grid grid-cols-4 gap-3 pt-3 border-t border-lider-border/80 tabular-nums">
+                <div>
+                  <span className="block text-[10px] uppercase tracking-[0.06em] text-lider-muted">
+                    Barras
                   </span>
-                </strong>
-                <span className="block text-xs text-lider-slate mt-0.5">
-                  {hasActiveFilter ? "KPIs filtrados dinamicamente" : "Todos os perfis"}
-                </span>
+                  <strong className="font-display font-normal text-lg text-lider-ink">
+                    {mMat.totalBarras}
+                  </strong>
+                </div>
+                <div>
+                  <span className="block text-[10px] uppercase tracking-[0.06em] text-lider-muted">
+                    Aproveit.
+                  </span>
+                  <strong className="font-display font-normal text-lg text-lider-wood">
+                    {fmtNum(mMat.aproveitamentoMedioPct)}%
+                  </strong>
+                </div>
+                <div>
+                  <span className="block text-[10px] uppercase tracking-[0.06em] text-lider-muted">
+                    Sobra
+                  </span>
+                  <strong className="font-display font-normal text-lg text-lider-ink">
+                    {fmtNum(mMat.totalPerdaMetros)} m
+                  </strong>
+                </div>
+                <div>
+                  <span className="block text-[10px] uppercase tracking-[0.06em] text-lider-muted">
+                    Regulagens
+                  </span>
+                  <strong className="font-display font-normal text-lg text-lider-ink">
+                    {mMat.totalAjustes}
+                  </strong>
+                </div>
               </div>
-            </article>
+            </label>
+
+            {/* Modo 2: Corte Mais Rápido */}
+            <label
+              htmlFor={`${uid}-scen-tmp`}
+              className={[
+                "cursor-pointer border rounded-[2px] p-5 flex flex-col justify-between gap-4 transition-colors select-none",
+                activeScenario === "tempo_execucao"
+                  ? "border-lider-wood bg-lider-surface"
+                  : "border-lider-border bg-lider-canvas/40 hover:bg-lider-surface/80",
+              ].join(" ")}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <input
+                    type="radio"
+                    id={`${uid}-scen-tmp`}
+                    name="opt_scenario"
+                    value="tempo_execucao"
+                    checked={activeScenario === "tempo_execucao"}
+                    onChange={() => setActiveScenario("tempo_execucao")}
+                    className="mt-1 text-lider-wood focus:ring-lider-wood"
+                  />
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-display font-medium text-sm text-lider-ink">
+                        Corte Mais Rápido
+                      </span>
+                      {diffAdjTmpVsMat > 0 && (
+                        <span className="text-[11px] font-medium text-lider-wood">
+                          −{fmtNum(reducaoAdjPct)}% regulagens
+                        </span>
+                      )}
+                    </div>
+                    <span className="block text-xs text-lider-slate mt-0.5">
+                      Corta da maior para a menor medida
+                      {activeLimiteSobras != null
+                        ? ` · até ${mTmp.picoSobrasSimultaneas} de ${activeLimiteSobras} cavaletes`
+                        : ""}
+                      .
+                    </span>
+                  </div>
+                </div>
+                <Clock className="w-4 h-4 text-lider-wood/80 shrink-0 mt-0.5" strokeWidth={1.5} />
+              </div>
+
+              <div className="grid grid-cols-4 gap-3 pt-3 border-t border-lider-border/80 tabular-nums">
+                <div>
+                  <span className="block text-[10px] uppercase tracking-[0.06em] text-lider-muted">
+                    Barras
+                  </span>
+                  <strong className="font-display font-normal text-lg text-lider-ink">
+                    {mTmp.totalBarras}
+                  </strong>
+                  {diffBarsTmpVsMat !== 0 && (
+                    <span className="ml-1 text-[11px] text-lider-muted">
+                      {diffBarsTmpVsMat > 0 ? `+${diffBarsTmpVsMat}` : diffBarsTmpVsMat}
+                    </span>
+                  )}
+                </div>
+                <div>
+                  <span className="block text-[10px] uppercase tracking-[0.06em] text-lider-muted">
+                    Aproveit.
+                  </span>
+                  <strong className="font-display font-normal text-lg text-lider-wood">
+                    {fmtNum(mTmp.aproveitamentoMedioPct)}%
+                  </strong>
+                </div>
+                <div>
+                  <span className="block text-[10px] uppercase tracking-[0.06em] text-lider-muted">
+                    Sobra
+                  </span>
+                  <strong className="font-display font-normal text-lg text-lider-ink">
+                    {fmtNum(mTmp.totalPerdaMetros)} m
+                  </strong>
+                </div>
+                <div>
+                  <span className="block text-[10px] uppercase tracking-[0.06em] text-lider-muted">
+                    Regulagens
+                  </span>
+                  <strong className="font-display font-normal text-lg text-lider-wood">
+                    {mTmp.totalAjustes}
+                  </strong>
+                </div>
+              </div>
+            </label>
           </div>
 
-          {/* Barra de Filtros, Sub-visões e Exportação CSV */}
+          {/* Barra de Filtros e Exibição em 1 linha limpa */}
           <search>
-            <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
-              <div className="flex flex-wrap items-end gap-3.5">
-                <fieldset>
-                  <legend className="text-[11px] uppercase tracking-[0.06em] text-lider-slate mb-1.5">
-                    Organização
-                  </legend>
-                  <div className="inline-flex border border-lider-border rounded-[2px] bg-lider-canvas p-0.5">
-                    <label
-                      htmlFor={`${uid}-view-grupos`}
-                      className={[
-                        "px-3 py-1.5 text-xs rounded-[2px] cursor-pointer transition-colors select-none",
-                        viewMode === "grupos"
-                          ? "bg-lider-surface text-lider-ink font-medium shadow-sm"
-                          : "text-lider-slate hover:text-lider-ink",
-                      ].join(" ")}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
+                <div className="relative flex-1 min-w-[200px] max-w-xs">
+                  <label htmlFor={`${uid}-busca`} className="visually-hidden">
+                    Buscar perfil, OP ou medida
+                  </label>
+                  <Search
+                    className="w-3.5 h-3.5 text-lider-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                    strokeWidth={1.5}
+                  />
+                  <input
+                    type="search"
+                    id={`${uid}-busca`}
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder="Buscar perfil, OP ou medida..."
+                    autoCorrect="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    className="w-full h-9 pl-9 pr-8 bg-lider-surface border border-lider-border rounded-[2px] text-xs text-lider-ink placeholder:text-lider-muted/70 focus:border-lider-charcoal focus:outline-none transition-colors"
+                  />
+                  {searchTerm && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchTerm("")}
+                      aria-label="Limpar busca"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 text-lider-muted hover:text-lider-ink"
                     >
-                      <input
-                        type="radio"
-                        id={`${uid}-view-grupos`}
-                        name="opt_view_mode"
-                        value="grupos"
-                        checked={viewMode === "grupos"}
-                        onChange={() => setViewMode("grupos")}
-                        className="sr-only"
-                      />
-                      Por Grupo de Perfil
-                    </label>
-                    <label
-                      htmlFor={`${uid}-view-consolidado`}
-                      className={[
-                        "px-3 py-1.5 text-xs rounded-[2px] cursor-pointer transition-colors select-none",
-                        viewMode === "consolidado"
-                          ? "bg-lider-surface text-lider-ink font-medium shadow-sm"
-                          : "text-lider-slate hover:text-lider-ink",
-                      ].join(" ")}
-                    >
-                      <input
-                        type="radio"
-                        id={`${uid}-view-consolidado`}
-                        name="opt_view_mode"
-                        value="consolidado"
-                        checked={viewMode === "consolidado"}
-                        onChange={() => setViewMode("consolidado")}
-                        className="sr-only"
-                      />
-                      Visão Consolidada
-                    </label>
-                  </div>
-                </fieldset>
+                      <X className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    </button>
+                  )}
+                </div>
 
-                {activeScenario === "tempo_execucao" && (
-                  <fieldset>
-                    <legend className="text-[11px] uppercase tracking-[0.06em] text-lider-slate mb-1.5">
-                      Exibição do Tempo
-                    </legend>
-                    <div className="inline-flex border border-lider-border rounded-[2px] bg-lider-canvas p-0.5">
-                      <label
-                        htmlFor={`${uid}-tmp-roteiro`}
-                        className={[
-                          "px-3 py-1.5 text-xs rounded-[2px] cursor-pointer transition-colors select-none",
-                          tempoDisplayMode === "roteiro"
-                            ? "bg-lider-surface text-lider-ink font-medium shadow-sm"
-                            : "text-lider-slate hover:text-lider-ink",
-                        ].join(" ")}
-                      >
-                        <input
-                          type="radio"
-                          id={`${uid}-tmp-roteiro`}
-                          name="opt_tempo_mode"
-                          value="roteiro"
-                          checked={tempoDisplayMode === "roteiro"}
-                          onChange={() => setTempoDisplayMode("roteiro")}
-                          className="sr-only"
-                        />
-                        Roteiro por Medida
-                      </label>
-                      <label
-                        htmlFor={`${uid}-tmp-barras`}
-                        className={[
-                          "px-3 py-1.5 text-xs rounded-[2px] cursor-pointer transition-colors select-none",
-                          tempoDisplayMode === "barras"
-                            ? "bg-lider-surface text-lider-ink font-medium shadow-sm"
-                            : "text-lider-slate hover:text-lider-ink",
-                        ].join(" ")}
-                      >
-                        <input
-                          type="radio"
-                          id={`${uid}-tmp-barras`}
-                          name="opt_tempo_mode"
-                          value="barras"
-                          checked={tempoDisplayMode === "barras"}
-                          onChange={() => setTempoDisplayMode("barras")}
-                          className="sr-only"
-                        />
-                        Mapa Visual 1D
-                      </label>
-                    </div>
-                  </fieldset>
-                )}
-
-                <div className="min-w-[180px]">
-                  <label
-                    htmlFor={`${uid}-filtro-grupo`}
-                    className="block text-[11px] uppercase tracking-[0.06em] text-lider-slate mb-1.5"
-                  >
-                    Filtrar Grupo / Perfil
+                <div className="min-w-[165px]">
+                  <label htmlFor={`${uid}-filtro-grupo`} className="visually-hidden">
+                    Filtrar perfil
                   </label>
                   <select
                     id={`${uid}-filtro-grupo`}
                     value={grupoFilter}
                     onChange={(e) => setGrupoFilter(e.target.value)}
-                    className="w-full h-10 px-3 bg-lider-surface border border-lider-border rounded-[2px] text-sm text-lider-ink focus:border-lider-charcoal focus:outline-none transition-colors"
+                    className="w-full h-9 px-3 bg-lider-surface border border-lider-border rounded-[2px] text-xs text-lider-ink focus:border-lider-charcoal focus:outline-none transition-colors"
                   >
-                    <option value="">Todos os Grupos</option>
+                    <option value="">Todos os perfis ({activeMetrics.totalGrupos})</option>
                     {grupoOptions.map((opt) => (
                       <option key={opt.key} value={opt.key}>
                         {opt.label}
@@ -2165,47 +1946,11 @@ export default function OptimizationTab({
                   </select>
                 </div>
 
-                <div className="min-w-[210px]">
-                  <label
-                    htmlFor={`${uid}-busca`}
-                    className="block text-[11px] uppercase tracking-[0.06em] text-lider-slate mb-1.5"
-                  >
-                    Buscar Código / OP / Medida
-                  </label>
-                  <div className="relative">
-                    <Search
-                      className="w-3.5 h-3.5 text-lider-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                      strokeWidth={1.5}
-                    />
-                    <input
-                      type="search"
-                      id={`${uid}-busca`}
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      placeholder="5307, OP, 2489..."
-                      autoCorrect="off"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                      className="w-full h-10 pl-9 pr-8 bg-lider-surface border border-lider-border rounded-[2px] text-sm text-lider-ink placeholder:text-lider-muted/70 focus:border-lider-charcoal focus:outline-none transition-colors"
-                    />
-                    {searchTerm && (
-                      <button
-                        type="button"
-                        onClick={() => setSearchTerm("")}
-                        aria-label="Limpar busca da otimização"
-                        className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 text-lider-muted hover:text-lider-ink"
-                      >
-                        <X className="w-3.5 h-3.5" strokeWidth={1.5} />
-                      </button>
-                    )}
-                  </div>
-                </div>
-
                 {hasActiveFilter && (
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="h-10 px-3 inline-flex items-center gap-1.5 text-xs border border-lider-border rounded-[2px] text-lider-charcoal hover:bg-lider-canvas transition-colors"
+                    className="h-9 px-2.5 inline-flex items-center gap-1.5 text-xs border border-lider-border rounded-[2px] text-lider-slate hover:text-lider-ink hover:bg-lider-canvas transition-colors"
                   >
                     <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
                     <span>Limpar</span>
@@ -2214,115 +1959,149 @@ export default function OptimizationTab({
               </div>
 
               <div className="flex flex-wrap items-center gap-2 shrink-0">
-                {viewMode === "grupos" && filteredGroups.length > 0 && (
+                {activeScenario === "tempo_execucao" && (
+                  <div
+                    role="group"
+                    aria-label="Formato de exibição"
+                    className="inline-flex border border-lider-border rounded-[2px] bg-lider-canvas p-0.5"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setTempoDisplayMode("roteiro")}
+                      aria-pressed={tempoDisplayMode === "roteiro"}
+                      className={[
+                        "px-2.5 py-1 text-xs rounded-[2px] transition-colors",
+                        tempoDisplayMode === "roteiro"
+                          ? "bg-lider-surface text-lider-ink font-medium shadow-sm"
+                          : "text-lider-slate hover:text-lider-ink",
+                      ].join(" ")}
+                    >
+                      Passo a Passo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTempoDisplayMode("barras")}
+                      aria-pressed={tempoDisplayMode === "barras"}
+                      className={[
+                        "px-2.5 py-1 text-xs rounded-[2px] transition-colors",
+                        tempoDisplayMode === "barras"
+                          ? "bg-lider-surface text-lider-ink font-medium shadow-sm"
+                          : "text-lider-slate hover:text-lider-ink",
+                      ].join(" ")}
+                    >
+                      Barras
+                    </button>
+                  </div>
+                )}
+
+                <div
+                  role="group"
+                  aria-label="Agrupamento"
+                  className="inline-flex border border-lider-border rounded-[2px] bg-lider-canvas p-0.5"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setViewMode("grupos")}
+                    aria-pressed={viewMode === "grupos"}
+                    className={[
+                      "px-2.5 py-1 text-xs rounded-[2px] transition-colors",
+                      viewMode === "grupos"
+                        ? "bg-lider-surface text-lider-ink font-medium shadow-sm"
+                        : "text-lider-slate hover:text-lider-ink",
+                    ].join(" ")}
+                  >
+                    Por Perfil
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode("consolidado")}
+                    aria-pressed={viewMode === "consolidado"}
+                    className={[
+                      "px-2.5 py-1 text-xs rounded-[2px] transition-colors",
+                      viewMode === "consolidado"
+                        ? "bg-lider-surface text-lider-ink font-medium shadow-sm"
+                        : "text-lider-slate hover:text-lider-ink",
+                    ].join(" ")}
+                  >
+                    Lista Única
+                  </button>
+                </div>
+
+                {viewMode === "grupos" && filteredGroups.length > 1 && (
                   <button
                     type="button"
                     aria-expanded={allExpanded}
                     onClick={handleToggleAll}
-                    className="h-9 px-3 text-xs font-medium rounded-[2px] border border-lider-border hover:border-lider-charcoal bg-lider-canvas text-lider-charcoal transition-colors"
+                    className="h-9 px-2.5 text-xs rounded-[2px] border border-lider-border hover:border-lider-charcoal bg-lider-surface text-lider-slate hover:text-lider-ink transition-colors"
                   >
-                    {allExpanded ? "Recolher todos" : "Expandir todos"}
+                    {allExpanded ? "Recolher" : "Expandir"}
                   </button>
                 )}
+
                 {onExport && (
-                  <>
-                    <button
-                      type="button"
-                      disabled={!hasData || Boolean(exportingKey)}
-                      onClick={() =>
-                        onExport(
-                          "xlsx-opt-rot",
-                          "/api/export/xlsx",
-                          {
-                            mode: "otimizacao_tempo_roteiro",
-                            bar_optimization: buildFilteredExportOptimization(),
-                          },
-                          "roteiro_corte_otimizado.xlsx"
-                        )
-                      }
-                      title={
-                        hasActiveFilter
-                          ? "Exportar Roteiro Otimizado em Excel (recorte filtrado)"
-                          : "Exportar Roteiro Otimizado em Excel (.xlsx)"
-                      }
-                      className="h-9 px-3 text-xs font-medium rounded-[2px] border border-lider-charcoal bg-lider-charcoal hover:bg-lider-ink text-white inline-flex items-center gap-1.5 transition-colors disabled:opacity-45"
-                    >
-                      <FileSpreadsheet className="w-3.5 h-3.5" strokeWidth={1.5} />
-                      <span>Excel Roteiro</span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={!hasData || Boolean(exportingKey)}
-                      onClick={() =>
-                        onExport(
-                          "csv-opt-mat",
-                          "/api/export/csv",
-                          {
-                            mode: "otimizacao_material",
-                            bar_optimization: buildFilteredExportOptimization(),
-                          },
-                          "otimizacao_material_6m.csv"
-                        )
-                      }
-                      title={
-                        hasActiveFilter
-                          ? "Exportar Cenário Material (recorte filtrado)"
-                          : "Exportar Cenário Material completo"
-                      }
-                      className="h-9 px-3 text-xs font-medium rounded-[2px] border border-lider-border hover:border-lider-charcoal bg-transparent hover:bg-lider-canvas text-lider-charcoal inline-flex items-center gap-1.5 transition-colors disabled:opacity-45"
-                    >
+                  <details className="relative">
+                    <summary className="list-none h-9 px-2.5 text-xs rounded-[2px] border border-lider-border hover:border-lider-charcoal bg-lider-surface hover:bg-lider-canvas text-lider-charcoal inline-flex items-center gap-1.5 cursor-pointer select-none transition-colors">
                       <Download className="w-3.5 h-3.5" strokeWidth={1.5} />
-                      <span>CSV Material</span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={!hasData || Boolean(exportingKey)}
-                      onClick={() =>
-                        onExport(
-                          "csv-opt-rot",
-                          "/api/export/csv",
-                          {
-                            mode: "otimizacao_tempo_roteiro",
-                            bar_optimization: buildFilteredExportOptimization(),
-                          },
-                          "otimizacao_tempo_roteiro_6m.csv"
-                        )
-                      }
-                      title={
-                        hasActiveFilter
-                          ? "Exportar Roteiro por Medida (recorte filtrado)"
-                          : "Exportar Roteiro por Medida completo"
-                      }
-                      className="h-9 px-3 text-xs font-medium rounded-[2px] border border-lider-border hover:border-lider-charcoal bg-transparent hover:bg-lider-canvas text-lider-charcoal inline-flex items-center gap-1.5 transition-colors disabled:opacity-45"
-                    >
-                      <Download className="w-3.5 h-3.5" strokeWidth={1.5} />
-                      <span>CSV Tempo (Roteiro)</span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={!hasData || Boolean(exportingKey)}
-                      onClick={() =>
-                        onExport(
-                          "csv-opt-tmp",
-                          "/api/export/csv",
-                          {
-                            mode: "otimizacao_tempo_barras",
-                            bar_optimization: buildFilteredExportOptimization(),
-                          },
-                          "otimizacao_tempo_barras_6m.csv"
-                        )
-                      }
-                      title={
-                        hasActiveFilter
-                          ? "Exportar Barras do Cenário Tempo (recorte filtrado)"
-                          : "Exportar Barras do Cenário Tempo completo"
-                      }
-                      className="h-9 px-3 text-xs font-medium rounded-[2px] border border-lider-border hover:border-lider-charcoal bg-transparent hover:bg-lider-canvas text-lider-charcoal inline-flex items-center gap-1.5 transition-colors disabled:opacity-45"
-                    >
-                      <Download className="w-3.5 h-3.5" strokeWidth={1.5} />
-                      <span>CSV Tempo (Barras)</span>
-                    </button>
-                  </>
+                      <span>CSV</span>
+                      <ChevronDown className="w-3 h-3 text-lider-muted" strokeWidth={1.5} />
+                    </summary>
+                    <div className="absolute right-0 mt-1.5 w-52 bg-lider-surface border border-lider-border rounded-[2px] shadow-lider p-1 z-20 space-y-0.5">
+                      <button
+                        type="button"
+                        disabled={!hasData || Boolean(exportingKey)}
+                        onClick={() =>
+                          onExport(
+                            "csv-opt-mat",
+                            "/api/export/csv",
+                            {
+                              mode: "otimizacao_material",
+                              bar_optimization: buildFilteredExportOptimization(),
+                            },
+                            "otimizacao_material_6m.csv"
+                          )
+                        }
+                        className="w-full text-left px-2.5 py-2 text-xs text-lider-charcoal hover:bg-lider-canvas rounded-[2px] transition-colors disabled:opacity-45"
+                      >
+                        Menor Consumo (Barras)
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!hasData || Boolean(exportingKey)}
+                        onClick={() =>
+                          onExport(
+                            "csv-opt-rot",
+                            "/api/export/csv",
+                            {
+                              mode: "otimizacao_tempo_roteiro",
+                              bar_optimization: buildFilteredExportOptimization(),
+                            },
+                            "otimizacao_tempo_roteiro_6m.csv"
+                          )
+                        }
+                        className="w-full text-left px-2.5 py-2 text-xs text-lider-charcoal hover:bg-lider-canvas rounded-[2px] transition-colors disabled:opacity-45"
+                      >
+                        Corte Mais Rápido (Passo a Passo)
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!hasData || Boolean(exportingKey)}
+                        onClick={() =>
+                          onExport(
+                            "csv-opt-tmp",
+                            "/api/export/csv",
+                            {
+                              mode: "otimizacao_tempo_barras",
+                              bar_optimization: buildFilteredExportOptimization(),
+                            },
+                            "otimizacao_tempo_barras_6m.csv"
+                          )
+                        }
+                        className="w-full text-left px-2.5 py-2 text-xs text-lider-charcoal hover:bg-lider-canvas rounded-[2px] transition-colors disabled:opacity-45"
+                      >
+                        Corte Mais Rápido (Barras)
+                      </button>
+                    </div>
+                  </details>
                 )}
               </div>
             </div>
@@ -2334,8 +2113,8 @@ export default function OptimizationTab({
               <div className="flex items-center gap-2 text-xs font-medium text-lider-terracotta">
                 <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.5} />
                 <span>
-                  {activeView.filteredInviaveis.length} peça(s) excedem a barra útil (
-                  {fmtNum(activeBarraMm - activeDesponteMm)} mm) e não podem ser cortadas neste comprimento:
+                  {activeView.filteredInviaveis.length} peça(s) maiores que a barra útil (
+                  {fmtNum(activeBarraMm - activeDesponteMm)} mm):
                 </span>
               </div>
               <div className="flex flex-wrap gap-2 text-xs font-mono">
@@ -2351,24 +2130,28 @@ export default function OptimizationTab({
             </div>
           )}
 
-          {/* Legenda dos ângulos quando em Mapa Visual 1D / Material */}
+          {/* Legenda recolhível quando exibindo desenho das barras */}
           {(activeScenario === "material" || tempoDisplayMode === "barras") && (
             <AngleLegend />
           )}
 
-          {/* Conteúdo por Organização */}
+          {/* Conteúdo por Agrupamento */}
           {viewMode === "grupos" ? (
             !filteredGroups.length ? (
               <div className="border border-lider-border rounded-[2px] bg-lider-surface px-6 py-12 text-center text-sm text-lider-muted">
-                Nenhum grupo ou barra corresponde aos filtros aplicados.
+                Nenhum perfil ou barra corresponde aos filtros aplicados.
               </div>
             ) : (
               <section
-                className="opt-accordion space-y-4"
-                aria-label="Grupos de otimização por perfil"
+                className="opt-accordion space-y-3"
+                aria-label="Barras agrupadas por perfil"
               >
                 {filteredGroups.map((g, gIdx) => {
                   const open = isGroupOpen(g.grupo_key, gIdx);
+                  const modelosText = (g.modelos || []).join(", ");
+                  const showModelosSub =
+                    modelosText &&
+                    modelosText.toUpperCase() !== String(g.grupo_nome || "").toUpperCase();
                   return (
                     <details
                       key={g.grupo_key}
@@ -2380,95 +2163,41 @@ export default function OptimizationTab({
                           return { ...prev, [g.grupo_key]: isOpenNow };
                         });
                       }}
-                      className="border border-lider-border rounded-[2px] bg-lider-surface shadow-lider"
+                      className="border border-lider-border rounded-[2px] bg-lider-surface"
                     >
-                      <summary className="px-4 sm:px-5 py-4 bg-lider-canvas/60 hover:bg-lider-canvas transition-colors select-none">
+                      <summary className="px-4 sm:px-5 py-3.5 bg-lider-canvas/50 hover:bg-lider-canvas transition-colors select-none">
                         <div className="flex flex-1 flex-col sm:flex-row sm:items-center justify-between gap-2 min-w-0">
-                          <div className="flex flex-wrap items-center gap-2 min-w-0">
+                          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0">
                             <span className="font-display font-medium text-sm text-lider-ink">
                               {g.grupo_nome}
                             </span>
-                            <span
-                              className={[
-                                "inline-flex items-center px-2 py-0.5 text-[11px] font-medium border rounded-[2px]",
-                                g.origem_agrupamento === "codigo_perfil"
-                                  ? "border-lider-wood/40 bg-lider-wood/10 text-lider-wood"
-                                  : "border-lider-border bg-lider-surface text-lider-slate",
-                              ].join(" ")}
-                            >
-                              {g.origem_agrupamento === "codigo_perfil"
-                                ? "Cód. Perfil"
-                                : "Modelo + Tipo"}
-                            </span>
-                            <span
-                              className={[
-                                "inline-flex items-center px-2 py-0.5 font-mono text-[11px] border rounded-[2px]",
-                                g.perfil_simetrico
-                                  ? "border-lider-wood/40 bg-lider-wood/10 text-lider-wood"
-                                  : "border-lider-border bg-lider-surface text-lider-slate",
-                              ].join(" ")}
-                            >
-                              {g.perfil_simetrico ? "Simétrico //" : "Assimétrico \\/"}
-                            </span>
-                            <span className="text-xs text-lider-muted truncate">
-                              {(g.modelos || []).join(", ")}
-                            </span>
-                          </div>
-
-                          <div className="flex flex-wrap items-center gap-2 text-xs tabular-nums shrink-0">
-                            <span className="inline-flex items-center px-2 py-0.5 border border-lider-charcoal/25 bg-lider-charcoal text-white rounded-[2px]">
-                              {g.qtd_barras} {g.qtd_barras === 1 ? "barra" : "barras"}{" "}
-                              {barraMetrosLabel}m
-                            </span>
-                            <span className="inline-flex items-center px-2 py-0.5 border border-lider-wood/40 bg-lider-wood/5 text-lider-wood rounded-[2px]">
-                              {fmtNum(g.aproveitamento_medio_pct)}% / barra
-                            </span>
-                            <span className="inline-flex items-center px-2 py-0.5 border border-lider-border bg-lider-surface text-lider-slate rounded-[2px]">
-                              Perda: {fmtNum(g.total_perda_mm)} mm
-                            </span>
-                            {g.economia_chanfro_mm > 0 && (
-                              <span className="inline-flex items-center px-2 py-0.5 border border-lider-wood/40 bg-lider-wood/10 text-lider-wood rounded-[2px]">
-                                Econ. //: {fmtNum(g.economia_chanfro_mm)} mm
+                            {showModelosSub && (
+                              <span className="text-xs text-lider-muted truncate">
+                                {modelosText}
                               </span>
                             )}
-                            {activeScenario === "tempo_execucao" &&
-                              ((g.pico_sobras_simultaneas || 0) > 0 ||
-                                (g.retomadas_sobras || 0) > 0) && (
-                                <span className="inline-flex items-center px-2 py-0.5 border border-lider-wood/40 bg-lider-wood/10 text-lider-wood rounded-[2px]">
-                                  Cavalete: pico {g.pico_sobras_simultaneas || 0} ·{" "}
-                                  {g.retomadas_sobras || 0} retom.
-                                </span>
-                              )}
-                            <span className="inline-flex items-center px-2 py-0.5 border border-lider-terracotta/40 bg-lider-terracotta/5 text-lider-terracotta rounded-[2px]">
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-lider-slate shrink-0">
+                            <strong className="font-medium text-lider-ink">
+                              {g.qtd_barras} {g.qtd_barras === 1 ? "barra" : "barras"}
+                            </strong>
+                            <span aria-hidden="true" className="text-lider-border">·</span>
+                            <span className="font-medium text-lider-wood">
+                              {fmtNum(g.aproveitamento_medio_pct)}%
+                            </span>
+                            <span aria-hidden="true" className="text-lider-border">·</span>
+                            <span>Sobra {fmtNum(g.total_perda_metros)} m</span>
+                            <span aria-hidden="true" className="text-lider-border">·</span>
+                            <span>
                               {g.ajustes_corte}{" "}
-                              {g.ajustes_corte === 1 ? "ajuste" : "ajustes"} ·{" "}
-                              {g.trocas_angulo || 0} âng.
+                              {g.ajustes_corte === 1 ? "regulagem" : "regulagens"}
                             </span>
                           </div>
                         </div>
                       </summary>
 
-                      <div className="p-4 sm:p-6 space-y-4 border-t border-lider-border">
-                        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-lider-border">
-                          <h4 className="font-display text-xs uppercase tracking-[0.08em] font-medium text-lider-ink">
-                            {activeScenario === "material"
-                              ? `Sequência Encadeada — Aproveitamento de Material (${g.qtd_barras} barras)`
-                              : tempoDisplayMode === "roteiro"
-                              ? activeLimiteSobras != null
-                                ? `Roteiro em Ondas (Cavalete ≤ ${activeLimiteSobras}) — ${g.roteiro_medidas?.length ?? 0} passos`
-                                : `Roteiro de Execução por Medida — Maior → Menor (${g.roteiro_medidas?.length ?? 0} passos)`
-                              : `Mapa Visual 1D — Corte em Lote FFD (${g.qtd_barras} barras)`}
-                          </h4>
-                          <span className="text-xs text-lider-slate tabular-nums">
-                            {g.total_pecas_alocadas} peças · {fmtNum(g.total_metros_pecas)} m ·{" "}
-                            {g.ajustes_corte} troca(s) de medida · {g.trocas_angulo || 0} troca(s) de ângulo
-                            {activeScenario === "material" &&
-                            (g.barras_complexas_qtd || 0) > 0
-                              ? ` · ${g.barras_complexas_qtd} barra(s) c/ 4+ med.`
-                              : ""}
-                          </span>
-                        </div>
-
+                      <div className="p-4 sm:p-5 border-t border-lider-border">
                         {activeScenario === "tempo_execucao" &&
                         tempoDisplayMode === "roteiro" ? (
                           <ExecutionRouteTable
@@ -2494,27 +2223,8 @@ export default function OptimizationTab({
               </section>
             )
           ) : (
-            /* Visão Consolidada */
-            <section className="space-y-4" aria-labelledby={`${uid}-cons-title`}>
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-lider-border">
-                <h4
-                  id={`${uid}-cons-title`}
-                  className="font-display text-xs uppercase tracking-[0.08em] font-medium text-lider-ink"
-                >
-                  {activeScenario === "material"
-                    ? `Todas as Barras — Cenário Material (${activeView.filteredBarsFlat.length} barras)`
-                    : tempoDisplayMode === "roteiro"
-                    ? activeLimiteSobras != null
-                      ? `Roteiro Consolidado em Ondas (Cavalete ≤ ${activeLimiteSobras}) — ${activeView.filteredRoteiroFlat.length} passos`
-                      : `Roteiro Consolidado por Medida — Maior → Menor (${activeView.filteredRoteiroFlat.length} passos)`
-                    : `Todas as Barras — Cenário Tempo de Execução (${activeView.filteredBarsFlat.length} barras)`}
-                </h4>
-                <span className="text-xs text-lider-slate tabular-nums">
-                  {activeMetrics.totalPecas} peças · {fmtNum(activeMetrics.totalMetrosPecas)} m ·{" "}
-                  {activeMetrics.totalAjustes} ajuste(s) · {activeMetrics.totalTrocasAngulo} troca(s) de ângulo
-                </span>
-              </div>
-
+            /* Lista Única */
+            <section className="space-y-3" aria-label="Lista consolidada de barras">
               {activeScenario === "tempo_execucao" && tempoDisplayMode === "roteiro" ? (
                 <ExecutionRouteTable
                   steps={activeView.filteredRoteiroFlat}

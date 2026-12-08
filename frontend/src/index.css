@@ -437,3 +437,84 @@ dialog.lider-dialog::backdrop {
   min-block-size: max(2rem, var(--target-size));
   max-block-size: 6lh;
 }
+
+/* Rolagem independente e discreta da barra lateral (WCAG 1.4.11 >= 3:1) */
+.sidebar-scroller {
+  --scrollbar-thumb: #8a837b;
+  --scrollbar-track: #f3f2f0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  overscroll-behavior: contain;
+}
+
+@supports not (scrollbar-color: auto) {
+  .sidebar-scroller {
+    scrollbar-width: auto;
+  }
+
+  .sidebar-scroller::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .sidebar-scroller::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 2px;
+  }
+
+  .sidebar-scroller::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+/* Menus recolhíveis nativos na barra lateral e painéis secundários */
+.clean-disclosure > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.clean-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.clean-disclosure > summary::before {
+  content: "";
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+  flex-shrink: 0;
+  background-color: var(--lider-muted);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E")
+    no-repeat center / contain;
+  rotate: -90deg;
+}
+
+.clean-disclosure[open] > summary::before {
+  rotate: 0deg;
+  background-color: var(--lider-wood);
+}
+
+.clean-disclosure::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.clean-disclosure:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .clean-disclosure > summary::before {
+    transition: rotate 0.2s ease, background-color 0.2s ease;
+  }
+
+  .clean-disclosure::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 0.22s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
