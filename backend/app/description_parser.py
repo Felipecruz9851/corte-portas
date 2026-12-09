@@ -195,17 +195,27 @@ def _extract_modelo(upper: str, categoria: str, codigo: str = "") -> tuple[str, 
         sub = "VISOR" if "VISOR" in upper else "DJEI"
         return "DJEI", sub, codigo_perfil or "5307/6817"
 
-    if "CLEAR_S" in upper or "CLEAR S/" in upper or "CLEAR S " in upper:
-        return "CLEAR S", "CLEAR_S", codigo_perfil
-
-    if "MULTIFUNZIONE" in upper and "CLEAR" in upper:
-        return "CLEAR S", "CLEAR MULTIFUNZIONE", codigo_perfil
-
-    if "FRENTE DUO" in upper:
-        return "CLEAR S", "FRENTE DUO", codigo_perfil
-
     if "CLEAR G" in upper:
         return "CLEAR G", "CLEAR G", codigo_perfil
+
+    if "MULTIFUNZIONE" in upper and "CLEAR" in upper:
+        return "CLEAR", "CLEAR MULTIFUNZIONE", codigo_perfil
+
+    if "FRENTE DUO" in upper:
+        return "CLEAR", "FRENTE DUO", codigo_perfil
+
+    if (
+        "CLEAR_S_PUX" in upper
+        or "CLEAR S/PUX" in upper
+        or "CLEAR S/ PUX" in upper
+        or "CLEAR S_PUX" in upper
+        or "CLEAR SEM PUX" in upper
+        or "CLEAR_SEM PUX" in upper
+    ):
+        return "CLEAR", "CLEAR SEM PUXADOR", codigo_perfil
+
+    if re.search(r"\bCLEAR\b", upper) or "CLEAR_" in upper:
+        return "CLEAR", "CLEAR", codigo_perfil
 
     if "SOFT CLOSING" in upper or "SOFT CLOSE" in upper:
         if "RISK" in upper:
@@ -455,15 +465,18 @@ def _extract_puxadores(
         return False, 0, "SEM PUXADOR", "", None
 
     # Casos explícitos sem puxador
-    if any(
-        tok in upper
-        for tok in (
-            "S/PUXADOR",
-            "S/ PUXADOR",
-            "SEM PUXADOR",
-            "SEM PUXADRO",
-            "_SEM PUX",
-            "SEM PUX",
+    if (
+        re.search(r"(?:^|[\s_-])S\s*[/_]\s*PUX", upper)
+        or any(
+            tok in upper
+            for tok in (
+                "S/PUXADOR",
+                "S/ PUXADOR",
+                "SEM PUXADOR",
+                "SEM PUXADRO",
+                "_SEM PUX",
+                "SEM PUX",
+            )
         )
     ):
         return False, 0, "SEM PUXADOR", "", None
@@ -501,7 +514,7 @@ def _extract_puxadores(
         tipo_puxador = "PERFIL DJEI (6817)"
     elif "GROOVE" in upper:
         tipo_puxador = "PERFIL GROOVE"
-    elif "CLEAR_S" in upper or "CLEAR G" in upper or "MULTIFUNZIONE" in upper or "FRENTE DUO" in upper:
+    elif "CLEAR" in upper or "MULTIFUNZIONE" in upper or "FRENTE DUO" in upper:
         tipo_puxador = "PUXADOR CLEAR"
 
     if comprimento_puxador_mm and not tipo_puxador:

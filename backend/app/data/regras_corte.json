@@ -91,9 +91,9 @@
     "comprimento_fixo_puxador_mm": 0.0,
     "observacao": "Puxador marca com 15mm a mais e cortar 45º."
   },
-  "CLEAR S": {
-    "modelo": "CLEAR S",
-    "descricao": "Perfil Clear_S / Multifunzione / Frente Duo",
+  "CLEAR": {
+    "modelo": "CLEAR",
+    "descricao": "Perfil Clear (Sem Puxador / Multifunzione / Frente Duo)",
     "tipo_corte": "45° / 90° (Misto)",
     "desconto_vertical_mm": 0.0,
     "desconto_horizontal_mm": 0.0,
@@ -112,7 +112,7 @@
     "perfil_simetrico_puxador": false,
     "puxador_adicional_quadro_fechado": true,
     "comprimento_fixo_puxador_mm": 100.0,
-    "observacao": "Planilha (CLEAR MULTIFUNZIONE / FRENTE DUO): quadro fechado 4 pçs SP0076/3895 (45mm) + puxador fixo 3PERALUMPUX 100mm (90°), vidro -2mm/lado"
+    "observacao": "Quadro fechado 4 pçs SP0076/3895 (45mm, 45°/45°), vidro -2mm/lado. Quando sem puxador (CLEAR_S_PUXADOR / CLEAR S/PUXADOR) gera apenas as 4 pçs do quadro; em CLEAR MULTIFUNZIONE / FRENTE DUO com puxador soma puxador fixo 3PERALUMPUX 100mm (90°)."
   },
   "CLEAR G": {
     "modelo": "CLEAR G",

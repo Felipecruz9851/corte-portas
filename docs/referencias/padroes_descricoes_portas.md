@@ -13,7 +13,7 @@ Catalogação baseada nos 143 arquivos HTML de 2026 (2.337 linhas de item) em `P
   - `CATCH` (`PERLARE - 5307/5317`)
   - `PERFIL 5307` (`PERFIL 5307 S/PUXADOR - PERLARE - 5307`)
   - `DJEI` (`5307/6817` ou `5307/5307`)
-  - `CLEAR S` (`CLEAR_S_PUXADOR` com puxador vs `CLEAR S/PUXADOR` sem puxador)
+  - `CLEAR` (`CLEAR_S_PUXADOR` / `CLEAR S/PUXADOR` = sem puxador; `CLEAR MULTIFUNZIONE` / `FRENTE DUO` / `CLEAR C/PUXADOR` = com puxador)
   - `CLEAR G` (`CLEAR G C/PUXADOR`)
   - `SOFT CLOSING` (`PORTA SOFT CLOSING SI OCEAN 80`, inclusive com `CORRER INTEIRA` ou puxador `RISK`)
   - `AVANTE` (`PORTA SISTEMA AVANTE` com puxador `RISK`)

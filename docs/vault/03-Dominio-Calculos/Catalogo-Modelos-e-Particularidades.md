@@ -1,7 +1,7 @@
 ---
 modulo: "catalogo-modelos-portas"
 tipo: "dominio"
-data_atualizacao: 2026-12-08
+data_atualizacao: 2026-12-09
 tags: [regras-negocio, catalogo, modelos, portas, particularidades]
 ---
 
@@ -13,7 +13,7 @@ tags: [regras-negocio, catalogo, modelos, portas, particularidades]
 
 ## 1. Matriz Comparativa dos 14 Modelos
 
-Snapshot fiel da configuração vigente em `./backend/app/data/regras_corte.json` (`2026-12-08`):
+Snapshot fiel da configuração vigente em `./backend/app/data/regras_corte.json` (`2026-12-09`):
 
 | Modelo | Tipo Corte | Desc. V / H / Div (mm) | Larg. Quadro / Pux. / Adj. (mm) | Vidro Lat. / Pux. (mm/lado) | Cód. Perfil (Lat / Pux) | Pux. Fixo (mm) | Particularidade Principal |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
@@ -21,7 +21,7 @@ Snapshot fiel da configuração vigente em `./backend/app/data/regras_corte.json
 | **`CATCH`** | `45°` | `0 / 0 / 0` | `53 / 53 / 0` | `2 / 2` | `3PER00RM119` / `3PER00RM172` | `0` | Compartilha perfil lateral simétrico `3PER00RM119` com `DJEI` e `PERFIL 5307`. |
 | **`PERFIL 5307`** | `45°` | `0 / 0 / 0` | `53 / 0 / 0` | `2 / 2` | `3PER00RM119` / vazio | `0` | Sempre sem puxador; unificado com `DJEI` e `CATCH` no grupo `3PER00RM119`. |
 | **`DJEI`** | `45°` | `0 / 0 / 0` | `53 / 68 / 15` | `2 / 17` | `3PER00RM119` / `3PER00RM171` | `0` | Atende portas (`5307/6817`) e Tampo/Prateleira Visor (`-2/-2 mm` no vidro sem puxador). |
-| **`CLEAR S`** | `45° / 90° (Misto)` | `0 / 0 / 0` | `45 / 0 / 0` | `2 / 2` | `3PER0003895` / `3PERALUMPUX` | **`100`** | Quadro fechado 4 pçs (`45°`) + puxador fixo `100 mm` (`90°`). Atende `CLEAR_S`, `CLEAR MULTIFUNZIONE` e `FRENTE DUO`. |
+| **`CLEAR`** | `45° / 90° (Misto)` | `0 / 0 / 0` | `45 / 0 / 0` | `2 / 2` | `3PER0003895` / `3PERALUMPUX` | **`100`** | Quadro fechado 4 pçs (`45°`). Quando sem puxador (`CLEAR_S_PUXADOR` / `CLEAR S/PUXADOR`) gera só o quadro (`4 pçs`); em `CLEAR MULTIFUNZIONE` / `FRENTE DUO` / `CLEAR C/PUXADOR` soma puxador fixo `100 mm` (`90°`). |
 | **`CLEAR G`** | `45°` | `0 / 0 / 0` | `45 / 79 / 35` | `2 / 37` | `3PER0003895` / `3PER0003907` | `0` | Perfil assimétrico: `-35 mm` nas barras adjacentes ao puxador (`-70 mm` se duplo) e `-37 mm` no vidro lado puxador. |
 | **`SOFT CLOSING`** | `45° / 90° (Misto)` | `0 / 0 / 60` | `30 / 30 / 60` | `0 / 0` | vazio / `RISKpx` | `0` | Modelo de porta de correr (`SOFT CLOSING` / `SOFT CLOSE`, inclusive `CORRER INTEIRA`); quadro fechado (`45°/45°`) + puxador `RISK`/`RISKpx` (`90°/90°`). |
 | **`AVANTE`** | `45° / 90° (Misto)` | `0 / 0 / 60` | `30 / 30 / 60` | `0 / 0` | vazio / `RISKpx` | `0` | Modelo de porta de correr (`SISTEMA AVANTE` sem `GROOVE`); quadro fechado (`45°/45°`) + puxador `RISK`/`RISKpx` (`90°/90°`). |
@@ -89,13 +89,17 @@ Snapshot fiel da configuração vigente em `./backend/app/data/regras_corte.json
 - **Particularidades e Manutenção:**
   - `DJEI` é o único modelo que atende simultaneamente frentes móveis (com/sem puxador) e prateleiras/tampos Visor. Se no futuro o Visor precisar de descontos de perfil/vidro diferentes da porta `DJEI`, será necessário criar uma regra separada (ex.: `"DJEI VISOR"`) no JSON e em `_extract_modelo()` **acima** do `if "DJEI" in upper:`.
 
-### 2.5. `CLEAR S`
-- **Critério de Detecção:** `"CLEAR_S" in upper or "CLEAR S/" in upper or "CLEAR S " in upper` (6º teste). Subtipo `"CLEAR_S"`.
-- **Exemplo Real de Descrição ERP:**
-  - `2PTAG1H03Z651`: `FRENTE GAVETA CLEAR_S_PUXADOR - LARGURA 496 - ALTURA 160 - PERFIL LACA FOSCA CINZA COBALTO - FOSCA - PLACA PERFURADA DIAM. 6 MM LACA FOSCA CINZA COBALTO - FOSCA - TELESCOPICA BAIXA - FURACAO PAGINA 80`
-- **Comportamento no Corte:** segue o ramo geral de quadro + puxador + vidro.
+### 2.5. `CLEAR`
+- **Critério de Detecção:** avaliado **após** `"CLEAR G"`: `"MULTIFUNZIONE"` + `"CLEAR"` (`"CLEAR MULTIFUNZIONE"`), `"FRENTE DUO"` (`"FRENTE DUO"`), tokens sem puxador (`"CLEAR_S_PUX"`, `"CLEAR S/PUX"`, `"CLEAR S/ PUX"`, `"CLEAR S_PUX"`, `"CLEAR SEM PUX"`, `"CLEAR_SEM PUX"` → `"CLEAR SEM PUXADOR"`), ou `\bCLEAR\b` / `"CLEAR_"` (`"CLEAR"`).
+- **Exemplos Reais de Descrição ERP:**
+  - Sem puxador (Porta Bater): `PORTA BATER CLEAR_S_PUXADOR SUPERIOR - DIREITA - LARGURA 454 - ALTURA 527 - PERFIL LACA METALIZADA DUNA - METALIZADA FOSCA - PLACA PERFURADA DIAM. 6 MM LACA METALIZADA DUNA - METALIZADA FOSCA - FURACAO PAGINA 150`
+  - Sem puxador (Gaveta): `2PTAG1H03Z651`: `FRENTE GAVETA CLEAR_S_PUXADOR - LARGURA 496 - ALTURA 160 - PERFIL LACA FOSCA CINZA COBALTO - FOSCA - PLACA PERFURADA DIAM. 6 MM LACA FOSCA CINZA COBALTO - FOSCA - TELESCOPICA BAIXA - FURACAO PAGINA 80`
+  - Sem puxador (Báscula): `FRENTE SUPERIOR BASCULA CLEAR S/PUXADOR - LARGURA 1159 - ALTURA 346 - PERFIL LACA METALIZADA DUNA - METALIZADA FOSCA - PLACA TRANSLUCIDO\LISO REFLETENTE BRONZE - SISTEMA HF - FURACAO PAGINA 11`
+- **Comportamento no Corte:**
+  - Quando **sem puxador** (`CLEAR_S_PUXADOR`, `CLEAR S/PUXADOR`, inclusive quando seguido de `SUPERIOR` ou `LATERAL` na descrição do ERP): gera apenas as **4 peças** do quadro fechado (`2x Vertical Quadro` + `2x Horizontal Quadro`, `45° / 45°`, `3PER0003895`) e vidro `2x Lateral` (`-2 mm/lado`).
+  - Quando **com puxador** (`CLEAR MULTIFUNZIONE`, `FRENTE DUO`, `CLEAR C/PUXADOR`): gera o quadro fechado (`4 pçs`) + puxador fixo `100 mm` (`90° / 90°`, `3PERALUMPUX`), ou o comprimento explícito da descrição se informado.
 - **Particularidades e Manutenção:**
-  - **Pegadinha clássica:** o ERP gera `CLEAR_S_PUXADOR` (com underscore) para peças **com** puxador e `CLEAR S/PUXADOR` (com barra) para peças **sem** puxador. O parser já diferencia os dois casos porque a lista negativa busca `"S/PUXADOR"` (com barra) e não `"S_PUXADOR"`. Nunca simplifique `"S/PUXADOR"` para substring sem barra!
+  - **Pegadinha clássica do ERP:** `CLEAR_S_PUXADOR` **não** significa modelo `"CLEAR S"` com puxador — o `S_PUXADOR` é a abreviação de **Sem Puxador** no ERP (equivalente a `S/PUXADOR`), mesmo quando a descrição traz `SUPERIOR` ou `LATERAL` logo em seguida (indicando apenas a posição da furação/dobradiça na porta). O parser detecta `S_PUX`/`S/PUX` via regex com fronteira `(?:^|[\s_-])S\s*[/_]\s*PUX` para classificar como `CLEAR` sem puxador sem gerar falso positivo em tokens como `LADOS_PUXADOR`.
 
 ### 2.6. `CLEAR G` (Perfil Assimétrico — Puxador 80 mm vs Quadro 45 mm)
 - **Critério de Detecção:** `"CLEAR G"` em `upper` (7º teste). Subtipo `"CLEAR G"`.

@@ -118,15 +118,16 @@ class TestExtractionAndCutting(unittest.TestCase):
         self.assertEqual(catch.lado, "DIREITA")
         self.assertEqual(catch.qtd_divisorias, 0)
 
-        # 2PTAG1ZX6TWE1: PORTA BATER CLEAR S, 611 x 687, SUPERIOR, DIREITA
-        clear_s = by_code_13["2PTAG1ZX6TWE1"]
-        self.assertEqual(clear_s.categoria, "PORTA DE BATER")
-        self.assertEqual(clear_s.modelo, "CLEAR S")
-        self.assertEqual(clear_s.largura_mm, 611.0)
-        self.assertEqual(clear_s.altura_mm, 687.0)
-        self.assertEqual(clear_s.qtd_puxadores, 1)
-        self.assertEqual(clear_s.posicao_puxador, "SUPERIOR")
-        self.assertEqual(clear_s.lado, "DIREITA")
+        # 2PTAG1ZX6TWE1: PORTA BATER CLEAR_S_PUXADOR SUPERIOR (CLEAR sem puxador), 611 x 687, DIREITA
+        clear_sem = by_code_13["2PTAG1ZX6TWE1"]
+        self.assertEqual(clear_sem.categoria, "PORTA DE BATER")
+        self.assertEqual(clear_sem.modelo, "CLEAR")
+        self.assertEqual(clear_sem.largura_mm, 611.0)
+        self.assertEqual(clear_sem.altura_mm, 687.0)
+        self.assertFalse(clear_sem.tem_puxador)
+        self.assertEqual(clear_sem.qtd_puxadores, 0)
+        self.assertEqual(clear_sem.posicao_puxador, "SEM PUXADOR")
+        self.assertEqual(clear_sem.lado, "DIREITA")
 
     def test_november_2026_batch_zero_warnings(self) -> None:
         nov_files = glob.glob(
@@ -930,13 +931,19 @@ class TestExtractionAndCutting(unittest.TestCase):
         g_cg = compute_item_glasses(ex_cg, self.rules)[0]
         self.assertEqual((g_cg.altura_corte_mm, g_cg.largura_corte_mm), (378.0, 491.0))
 
-        # CLEAR S / CLEAR MULTIFUNZIONE / FRENTE DUO -> quadro fechado 4 pçs [3PER0003895] + puxador fixo 100mm [3PERALUMPUX] (90°), Vidro 413x491
-        for desc_cs in (
-            "PORTA BATER CLEAR_S_PUXADOR SUPERIOR - DIREITA - LARGURA 495 - ALTURA 417 - PERFIL PRETO - VIDRO INCOLOR",
-            "FRENTE DUO - LARGURA 495 - ALTURA 417 - PERFIL PRETO - PLACA PERFURADA",
+        # CLEAR MULTIFUNZIONE / FRENTE DUO -> quadro fechado 4 pçs [3PER0003895] + puxador fixo 100mm [3PERALUMPUX] (90°), Vidro 413x491
+        for desc_cs, pux_fn_name in (
+            (
+                "PORTA BATER CLEAR MULTIFUNZIONE - DIREITA - LARGURA 495 - ALTURA 417 - PERFIL PRETO - VIDRO INCOLOR",
+                "Puxador Fixo Vertical (DIREITA)",
+            ),
+            (
+                "FRENTE DUO - LARGURA 495 - ALTURA 417 - PERFIL PRETO - PLACA PERFURADA",
+                "Puxador Fixo Horizontal",
+            ),
         ):
             ex_cs = parse_description(make_row("2PTACS1", desc_cs))
-            self.assertEqual(ex_cs.modelo, "CLEAR S")
+            self.assertEqual(ex_cs.modelo, "CLEAR")
             bars_cs = compute_item_cuts(ex_cs, self.rules)
             self.assertEqual(sum(b.qtd_barras for b in bars_cs), 5)
             b_cs = {b.funcao_barra: b for b in bars_cs}
@@ -945,7 +952,7 @@ class TestExtractionAndCutting(unittest.TestCase):
             self.assertEqual(b_cs["Vertical Quadro"].codigo_perfil, "3PER0003895")
             self.assertEqual(b_cs["Horizontal Quadro"].qtd_barras, 2)
             self.assertEqual(b_cs["Horizontal Quadro"].medida_corte_mm, 495.0)
-            pux_cs = b_cs["Puxador Fixo Horizontal"]
+            pux_cs = b_cs[pux_fn_name]
             self.assertEqual(pux_cs.qtd_barras, 1)
             self.assertEqual(pux_cs.codigo_perfil, "3PERALUMPUX")
             self.assertEqual(pux_cs.medida_corte_mm, 100.0)
@@ -975,13 +982,14 @@ class TestExtractionAndCutting(unittest.TestCase):
         self.assertEqual(pux_smart.angulos_corte, "90° / 90°")
         self.assertIn("Puxador Fixo (Descrição)", pux_smart.observacao_corte)
 
-        # 3) Precedência: medida explícita na descrição prevalece sobre regra fixa (CLEAR S c/ 250MM)
+        # 3) Precedência: medida explícita na descrição prevalece sobre regra fixa (CLEAR c/ 250MM)
         ex_override = parse_description(
             make_row(
                 "2PTACS2",
-                "PORTA BATER CLEAR_S_PUXADOR SUPERIOR 250MM - DIREITA - LARGURA 495 - ALTURA 417 - PERFIL PRETO - VIDRO INCOLOR",
+                "PORTA BATER CLEAR C/PUXADOR SUPERIOR 250MM - DIREITA - LARGURA 495 - ALTURA 417 - PERFIL PRETO - VIDRO INCOLOR",
             )
         )
+        self.assertEqual(ex_override.modelo, "CLEAR")
         self.assertEqual(ex_override.comprimento_puxador_mm, 250.0)
         b_ov = {b.funcao_barra: b for b in compute_item_cuts(ex_override, self.rules)}
         self.assertEqual(b_ov["Puxador Fixo Horizontal"].medida_corte_mm, 250.0)
@@ -1001,7 +1009,7 @@ class TestExtractionAndCutting(unittest.TestCase):
         original_bytes = rules_path.read_bytes()
         try:
             payload = self.client.get("/api/rules").json()["rules"]
-            self.assertEqual(payload["CLEAR S"]["comprimento_fixo_puxador_mm"], 100.0)
+            self.assertEqual(payload["CLEAR"]["comprimento_fixo_puxador_mm"], 100.0)
             payload["CATCH"]["comprimento_fixo_puxador_mm"] = 180.0
             res_put = self.client.put("/api/rules", json={"rules": payload})
             self.assertEqual(res_put.status_code, 200)
@@ -1357,6 +1365,108 @@ class TestExtractionAndCutting(unittest.TestCase):
         rules_api = self.client.get("/api/rules").json()["rules"]
         for expected_model in ("SOFT CLOSING", "AVANTE", "RISK"):
             self.assertIn(expected_model, rules_api)
+
+    def test_clear_sem_puxador_variants(self) -> None:
+        def make_row(codigo: str, desc: str, op: str = "240001") -> RawOpRow:
+            return RawOpRow(
+                local_producao="PORTAS",
+                data_abertura="2026-12-09",
+                data_entrega="16/12/2026",
+                codigo=codigo,
+                descricao=desc,
+                quantidade=1.0,
+                op=op,
+                observacao="",
+                pedido="340001",
+                item_pedido="1",
+                ambiente="COZINHA",
+                valor_insumos=None,
+                valor_mp=None,
+            )
+
+        # 1) Descrição exata reportada pelo usuário: CLEAR_S_PUXADOR SUPERIOR -> CLEAR sem puxador (4 peças)
+        ex_user = parse_description(
+            make_row(
+                "2PTAG_USER",
+                "PORTA BATER CLEAR_S_PUXADOR SUPERIOR - DIREITA - LARGURA 454 - ALTURA 527 - PERFIL LACA METALIZADA DUNA - METALIZADA FOSCA - PLACA PERFURADA DIAM. 6 MM LACA METALIZADA DUNA - METALIZADA FOSCA - FURACAO PAGINA 150",
+                op="240001",
+            )
+        )
+        self.assertEqual(ex_user.categoria, "PORTA DE BATER")
+        self.assertEqual(ex_user.modelo, "CLEAR")
+        self.assertEqual(ex_user.subtipo_modelo, "CLEAR SEM PUXADOR")
+        self.assertFalse(ex_user.tem_puxador)
+        self.assertEqual(ex_user.qtd_puxadores, 0)
+        self.assertEqual(ex_user.posicao_puxador, "SEM PUXADOR")
+        self.assertEqual(ex_user.tipo_puxador, "")
+        self.assertEqual(ex_user.lado, "DIREITA")
+        self.assertEqual(ex_user.warnings, [])
+
+        bars_user = compute_item_cuts(ex_user, self.rules)
+        self.assertEqual(sum(b.qtd_barras for b in bars_user), 4)
+        self.assertTrue(all(not b.eh_perfil_puxador for b in bars_user))
+        self.assertEqual({(b.angulo_esq, b.angulo_dir) for b in bars_user}, {(45, 45)})
+        by_fn_user = {b.funcao_barra: b for b in bars_user}
+        self.assertEqual((by_fn_user["Vertical Quadro"].qtd_barras, by_fn_user["Vertical Quadro"].medida_corte_mm, by_fn_user["Vertical Quadro"].codigo_perfil), (2, 527.0, "3PER0003895"))
+        self.assertEqual((by_fn_user["Horizontal Quadro"].qtd_barras, by_fn_user["Horizontal Quadro"].medida_corte_mm, by_fn_user["Horizontal Quadro"].codigo_perfil), (2, 454.0, "3PER0003895"))
+
+        g_user = compute_item_glasses(ex_user, self.rules)[0]
+        self.assertEqual((g_user.largura_corte_mm, g_user.altura_corte_mm), (450.0, 523.0))
+        self.assertEqual((g_user.regra_largura, g_user.regra_altura), ("2x Lateral", "2x Lateral"))
+
+        # 2) Demais variantes CLEAR sem puxador (LATERAL, FRENTE GAVETA, FRENTE BASCULA, CLEAR S/PUXADOR)
+        for codigo, desc in (
+            (
+                "2PTAG_LAT",
+                "PORTA BATER CLEAR_S_PUXADOR LATERAL - ESQUERDA - LARGURA 498 - ALTURA 1856 - PERFIL LACA FOSCA FREIJO - FOSCA - PLACA INCOLOR - FURACAO PAGINA 171",
+            ),
+            (
+                "2PTAG_GAV",
+                "FRENTE GAVETA CLEAR_S_PUXADOR - LARGURA 496 - ALTURA 160 - PERFIL LACA FOSCA CINZA COBALTO - FOSCA - PLACA PERFURADA DIAM. 6 MM LACA FOSCA CINZA COBALTO - FOSCA - TELESCOPICA BAIXA - FURACAO PAGINA 80",
+            ),
+            (
+                "2PTAG_BASC1",
+                "FRENTE BASCULA COMUM CLEAR_S_PUXADOR - LARGURA 804 - ALTURA 424 - PERFIL LACA FOSCA RAL 9002 - PLACA TEXTURIZADO CANELADO - SISTEMA HK BLUM - FURACAO PAGINA 21",
+            ),
+            (
+                "2PTAG_BASC2",
+                "FRENTE SUPERIOR BASCULA CLEAR S/PUXADOR - LARGURA 1159 - ALTURA 346 - PERFIL LACA METALIZADA DUNA - PLACA LISO REFLETENTE BRONZE - SISTEMA HF - FURACAO PAGINA 11",
+            ),
+        ):
+            ex_var = parse_description(make_row(codigo, desc, op="240002"))
+            self.assertEqual(ex_var.modelo, "CLEAR", f"Falha em {codigo}")
+            self.assertFalse(ex_var.tem_puxador, f"Falha em {codigo}")
+            self.assertEqual(ex_var.qtd_puxadores, 0, f"Falha em {codigo}")
+            self.assertEqual(ex_var.posicao_puxador, "SEM PUXADOR", f"Falha em {codigo}")
+            self.assertEqual(ex_var.tipo_puxador, "", f"Falha em {codigo}")
+            bars_var = compute_item_cuts(ex_var, self.rules)
+            self.assertEqual(sum(b.qtd_barras for b in bars_var), 4, f"Falha em {codigo}")
+            self.assertTrue(all(not b.eh_perfil_puxador for b in bars_var), f"Falha em {codigo}")
+
+        # 3) Regressão: CLEAR G mantém modelo CLEAR G e puxador
+        ex_cg = parse_description(
+            make_row(
+                "2PTAG_CG",
+                "PORTA BATER CLEAR G C/PUXADOR SUPERIOR - DIREITA - LARGURA 429 - ALTURA 530 - PERFIL ASPARGO - PLACA PERFURADA - FURACAO PAGINA 150",
+                op="240003",
+            )
+        )
+        self.assertEqual(ex_cg.modelo, "CLEAR G")
+        self.assertTrue(ex_cg.tem_puxador)
+        self.assertEqual(ex_cg.qtd_puxadores, 1)
+        self.assertEqual(ex_cg.posicao_puxador, "SUPERIOR")
+        self.assertEqual(ex_cg.tipo_puxador, "PUXADOR CLEAR")
+
+        # 4) Regressão anti-falso-positivo de S_PUX (palavra terminada em S antes de _PUXADOR)
+        ex_no_fp = parse_description(
+            make_row(
+                "2PTAG_FP",
+                "PORTA CORRER RISK_DOIS LADOS_PUXADOR DIREITO E ESQUERDO_LARGURA 900_ALTURA 2200_PERFIL PRETA_PLACA INCOLOR",
+                op="240004",
+            )
+        )
+        self.assertTrue(ex_no_fp.tem_puxador)
+        self.assertEqual(ex_no_fp.qtd_puxadores, 2)
 
 
 if __name__ == "__main__":

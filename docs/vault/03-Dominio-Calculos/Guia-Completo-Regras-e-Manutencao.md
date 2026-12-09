@@ -1,7 +1,7 @@
 ---
 modulo: "regras-negocio-completo"
 tipo: "dominio"
-data_atualizacao: 2026-11-24
+data_atualizacao: 2026-12-09
 tags: [regras-negocio, manutencao, arquitetura, parser, corte, vidros, otimizacao, playbook]
 ---
 
@@ -126,8 +126,8 @@ Em seguida, o `modelo` e o `subtipo_modelo` são resolvidos pela ordem exata:
 | `3` | `"CATCH"` | `"CATCH"` | `"PERLARE CATCH"` |
 | `4` | Regex `PERFIL\s+5307\s+S/PUXADOR` | `"PERFIL 5307"` | `"PERLARE S/PUXADOR"` |
 | `5` | `"DJEI"` | `"DJEI"` | `"VISOR"` se `"VISOR"` em `upper`, senão `"DJEI"` |
-| `6` | `"CLEAR_S"`, `"CLEAR S/"` ou `"CLEAR S "` | `"CLEAR S"` | `"CLEAR_S"` |
-| `7` | `"CLEAR G"` | `"CLEAR G"` | `"CLEAR G"` |
+| `6` | `"CLEAR G"` | `"CLEAR G"` | `"CLEAR G"` |
+| `7` | `"MULTIFUNZIONE"` + `"CLEAR"`, `"FRENTE DUO"`, `"CLEAR_S_PUX"`/`"CLEAR S/PUX"`/`"CLEAR SEM PUX"`, ou `\bCLEAR\b`/`"CLEAR_"` | `"CLEAR"` | `"CLEAR MULTIFUNZIONE"`, `"FRENTE DUO"`, `"CLEAR SEM PUXADOR"` ou `"CLEAR"` |
 | `8` | `"RISK"` | `"RISK"` | `"RISK INCLINADO"` → `"RISK SEM USINAGEM"` → `"RISK USINADO"` → `"RISK"` |
 | `9` | `"GROOVE"` | `"GROOVE"` | `"GROOVE"` |
 | `10` | `"CORRER SINGULAR"` | `"SINGULAR"` | `"CASCATA SINGULAR"` |
@@ -156,9 +156,9 @@ Opera em **4 ramos mutuamente exclusivos**, retornando `(largura, altura, linear
 Segue estritamente esta cascata de decisão:
 
 1. **Categorias estruturalmente sem puxador** (`LINHA ALLU`, `CRISTALEIRA`, `PRATELEIRA / TAMPO VISOR`) → `tem_puxador=False`, `qtd=0`, `posicao="SEM PUXADOR"`.
-2. **Tokens negativos explícitos** (`S/PUXADOR`, `S/ PUXADOR`, `SEM PUXADOR`, `SEM PUXADRO`, `_SEM PUX`, `SEM PUX`) → `False, 0, "SEM PUXADOR", ""`. (`SEM USINAGEM` em portas `RISK` mantém o puxador `RISK SEM USINAGEM`.)
-   - *Pegadinha crítica:* `CLEAR_S_PUXADOR` usa underscore (`_S_PUXADOR`), portanto **não** dispara o token `S/PUXADOR` e é corretamente interpretado como porta **com puxador**. Já `CLEAR S/PUXADOR` possui barra (`/`) e cai corretamente nesta regra negativa.
-3. **Identificação do texto `tipo_puxador`** (informativo): detecta `PUX. SMART <N>MM`, `PUXADOR SLIM`, `RISK` (`RISK SEM USINAGEM`, `RISK INCLINADO`, `RISK USINADO`, `RISK`), `USINADO`, `INCLINADO`, `5307/5317`, `5307/6817`, `GROOVE`, `CLEAR_S`/`CLEAR G`.
+2. **Tokens negativos explícitos** (`(?:^|[\s_-])S\s*[/_]\s*PUX`, `S/PUXADOR`, `S/ PUXADOR`, `SEM PUXADOR`, `SEM PUXADRO`, `_SEM PUX`, `SEM PUX`) → `False, 0, "SEM PUXADOR", ""`. (`SEM USINAGEM` em portas `RISK` mantém o puxador `RISK SEM USINAGEM`.)
+   - *Pegadinha crítica:* `CLEAR_S_PUXADOR` usa `S_PUXADOR` como abreviação de **Sem Puxador** no ERP (inclusive seguido de `SUPERIOR` ou `LATERAL`), portanto dispara a regex `(?:^|[\s_-])S\s*[/_]\s*PUX` (com fronteira antes de `S` para não casar palavras como `LADOS_PUXADOR`) e é classificado como `CLEAR` sem puxador (`0` peças de puxador).
+3. **Identificação do texto `tipo_puxador`** (informativo): detecta `PUX. SMART <N>MM`, `PUXADOR SLIM`, `RISK` (`RISK SEM USINAGEM`, `RISK INCLINADO`, `RISK USINADO`, `RISK`), `USINADO`, `INCLINADO`, `5307/5317`, `5307/6817`, `GROOVE`, `CLEAR`/`MULTIFUNZIONE`/`FRENTE DUO`.
 4. **Dois puxadores (`qtd = 2`):** qualquer um dos tokens de ambos os lados (`DIREITO E ESQUERDO`, `DIREITA E ESQUERDA`, `LATERAL DIREITA E LATERAL ESQUERDA`, `DOS DOIS LADOS`) → `True, 2, "DUPLO (DIREITA E ESQUERDA)"`.
 5. **Posição explícita `SUPERIOR`:** `"PUXADOR SUPERIOR"`, `"USINADO SUPERIOR"`, `"INCLINADO SUPERIOR"` ou `"SEM USINAGEM SUPERIOR"` → `True, 1, "SUPERIOR"`.
 6. **Posição explícita `LATERAL`:** `"PUXADOR LATERAL"`, `"USINADO LATERAL"`, `"INCLINADO LATERAL"` ou `"SEM USINAGEM LATERAL"` → `True, 1, "LATERAL (DIREITA)"` / `"LATERAL (ESQUERDA)"` / `"LATERAL"`.
